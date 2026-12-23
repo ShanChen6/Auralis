@@ -4,5 +4,6 @@ tests
 scripts
 **/__pycache__
 .env
+.env.*
 .ruff_cache
 .pytest_cache

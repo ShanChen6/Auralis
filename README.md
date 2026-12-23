@@ -25,10 +25,14 @@ cp .env.example .env
 pnpm install
 pnpm db:up                                  # PostgreSQL :5432 + Redis :6379
 cp auralis-api/.env.example auralis-api/.env
+cp auralis-web/.env.example auralis-web/.env.local
+cp auralis-audio-ai/.env.example auralis-audio-ai/.env
 pnpm db:migrate                             # áp migration Prisma
 pnpm db:seed                                # dữ liệu mẫu (chuyên mục, 5 số Radio)
 (cd auralis-audio-ai && uv sync)
 ```
+
+Các file `.env.example` được commit công khai: chỉ điền giá trị thật vào `.env` / `.env.local`, không điền vào file mẫu.
 
 Để có đủ tính năng Giai đoạn 4 (Radio AI qua hàng đợi), chạy cả 3 dịch vụ cùng PostgreSQL + Redis.
 

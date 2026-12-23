@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `auralis-web` (Next.js) | **Vercel** | ISR / Cache Components, proxy `/backend/*` tới API |
 | `auralis-api` (NestJS) | **Render** hoặc Railway | Dockerfile `auralis-api/Dockerfile`, cần hỗ trợ WebSocket |
-| `auralis-audio-ai` (FastAPI) | **Hugging Face Spaces** (Docker, CPU) hoặc Render | Dockerfile `auralis-audio-ai/Dockerfile`, cổng 7860 |
+| `auralis-audio-ai` (FastAPI) | **Render** (có trong `render.yaml`) hoặc Hugging Face Spaces | Dockerfile `auralis-audio-ai/Dockerfile`, cổng 7860 |
 | PostgreSQL | **Neon** (tạo từ Vercel → Storage), hoặc Supabase | Bật connection pooling |
 | Redis | **Render Key Value** (có trong `render.yaml`), hoặc Upstash | Cache, rate limit, quota, hàng đợi BullMQ |
 | File ảnh / MP3 | **Cloudflare R2** + custom domain | Xem [STORAGE.md](STORAGE.md) |
@@ -17,7 +17,7 @@
    - **Neon:** dùng endpoint có hậu tố `-pooler` cho `DATABASE_URL` và endpoint thường cho `DIRECT_URL`.
    - Migration chạy qua `DIRECT_URL`, còn ứng dụng chạy qua pooler (PgBouncer) để chịu được nhiều kết nối đồng thời.
 3. **Upstash Redis (tùy chọn, chỉ khi không dùng Redis trong `render.yaml`):** tạo database (chọn region gần API). Dùng chuỗi `rediss://default:<password>@<host>:6379` cho `REDIS_URL`.
-4. **auralis-audio-ai trên Hugging Face Spaces:**
+4. **auralis-audio-ai trên Hugging Face Spaces (tùy chọn, chỉ khi không dùng dịch vụ trong `render.yaml`):**
    - Tạo Space, chọn SDK **Docker** (CPU Basic là đủ).
    - Đẩy nội dung thư mục `auralis-audio-ai/` lên repo của Space, và thay `README.md` bằng `deploy/huggingface/README.md` (có sẵn `app_port: 7860`).
    - Đặt các biến trong Settings → Variables and secrets.
@@ -25,6 +25,7 @@
 5. **auralis-api trên Render:** New → Blueprint → chọn repo (dùng `render.yaml`), rồi điền các biến bên dưới.
    - Khi khởi động, container tự chạy `prisma migrate deploy`. Nếu muốn dùng Pre-Deploy Command riêng thì đặt `RUN_MIGRATIONS=false`.
    - Blueprint tạo sẵn Redis (Render Key Value) và tự nối vào `REDIS_URL`, nên không cần Upstash. `REVALIDATE_SECRET` và `AUDIO_AI_API_KEY` được sinh tự động: sao chép sang Vercel và dịch vụ audio-ai.
+   - Blueprint cũng tạo `auralis-audio-ai` và tự lấy khóa từ `auralis-api`. Sau khi dịch vụ này Live, thêm `AUDIO_AI_URL` (địa chỉ `https://….onrender.com` của nó, không có `/` ở cuối) vào Environment của `auralis-api`. Gói Free giới hạn 800 từ mỗi số Radio AI (`RADIO_MAX_WORDS`) để không vượt 512 MB RAM.
    - `render.yaml` đang đặt gói Free để chạy thử. Gói Free của Render sẽ ngủ sau 15 phút không có truy cập, làm WebSocket và hàng đợi bị gián đoạn. Khi chạy chính thức nên đổi sang gói Starter trở lên.
 6. **auralis-web trên Vercel:** Import repo, đặt *Root Directory* = `auralis-web` (Vercel tự nhận pnpm workspace), rồi điền các biến bên dưới.
 7. **Seed (tùy chọn):** chỉ tạo chuyên mục. Không chạy `pnpm db:seed` trên production, vì seed chứa tài khoản mẫu với mật khẩu công khai.

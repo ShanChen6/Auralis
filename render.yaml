@@ -1,4 +1,4 @@
-# Render Blueprint cho auralis-api + Redis (Dashboard → New → Blueprint → chọn repo).
+# Render Blueprint cho auralis-api, auralis-audio-ai và Redis (Dashboard → New → Blueprint → chọn repo).
 # Các biến có sync: false sẽ được hỏi khi tạo; giá trị bí mật không lưu trong repo.
 # Đang dùng gói Free để chạy thử: API ngủ sau 15 phút không có truy cập, Redis chỉ lưu trong bộ nhớ.
 # Khi chạy chính thức, đổi plan của auralis-api thành starter.
@@ -45,7 +45,7 @@ services:
         value: https://auralis-phi-gold.vercel.app
       - key: REVALIDATE_SECRET
         generateValue: true
-      # AUDIO_AI_URL: thêm thủ công trong Render sau khi triển khai auralis-audio-ai
+      # AUDIO_AI_URL: thêm thủ công trong Render, là địa chỉ https://….onrender.com của auralis-audio-ai
       - key: AUDIO_AI_API_KEY
         generateValue: true
       - key: STORAGE_LOCAL_FALLBACK
@@ -60,3 +60,52 @@ services:
         sync: false
       - key: R2_PUBLIC_URL
         sync: false
+  # Tạo giọng đọc AI. Khóa API và R2 lấy từ auralis-api nên không phải nhập lại.
+  - type: web
+    name: auralis-audio-ai
+    runtime: docker
+    dockerfilePath: ./auralis-audio-ai/Dockerfile
+    dockerContext: ./auralis-audio-ai
+    plan: free
+    region: singapore
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    branch: main
+    envVars:
+      # Gói Free có 512 MB RAM: tạo từng số một, tối đa khoảng 5 phút mỗi số
+      - key: RADIO_MAX_CONCURRENT
+        value: "1"
+      - key: RADIO_MAX_WORDS
+        value: "800"
+      - key: TTS_CONCURRENCY
+        value: "2"
+      - key: AUDIO_AI_API_KEY
+        fromService:
+          type: web
+          name: auralis-api
+          envVarKey: AUDIO_AI_API_KEY
+      - key: R2_ACCOUNT_ID
+        fromService:
+          type: web
+          name: auralis-api
+          envVarKey: R2_ACCOUNT_ID
+      - key: R2_ACCESS_KEY_ID
+        fromService:
+          type: web
+          name: auralis-api
+          envVarKey: R2_ACCESS_KEY_ID
+      - key: R2_SECRET_ACCESS_KEY
+        fromService:
+          type: web
+          name: auralis-api
+          envVarKey: R2_SECRET_ACCESS_KEY
+      - key: R2_BUCKET
+        fromService:
+          type: web
+          name: auralis-api
+          envVarKey: R2_BUCKET
+      - key: R2_PUBLIC_URL
+        fromService:
+          type: web
+          name: auralis-api
+          envVarKey: R2_PUBLIC_URL
