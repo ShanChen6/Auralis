@@ -5,6 +5,7 @@
 **/__pycache__
 **/media
 **/.env
+**/.env.*
 **/*.tsbuildinfo
 auralis-api/src/generated
 .git
