@@ -124,7 +124,7 @@ export function ModerationDashboard() {
             aria-selected={tab === t.id}
             onClick={() => selectTab(t.id)}
             className={cn(
-              "flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors",
+              "flex items-center gap-2 min-h-11 rounded-full border px-4 sm:min-h-9 text-sm transition-colors",
               tab === t.id ? "border-primary/60 bg-highlight text-primary" : "border-border text-muted hover:text-foreground",
             )}
           >
@@ -185,7 +185,7 @@ function ContentPreview({ content }: { content: string }) {
   const paragraphs = splitParagraphs(content);
   return (
     <div className="mt-4">
-      <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-sm text-primary" aria-expanded={open}>
+      <button onClick={() => setOpen((o) => !o)} className="flex min-h-11 items-center gap-1 text-sm text-primary sm:min-h-6" aria-expanded={open}>
         <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
         {open ? "Thu gọn nội dung" : `Đọc toàn bộ (${paragraphs.length} đoạn)`}
       </button>
@@ -258,7 +258,7 @@ function PostReview({
         <span>· {formatDate(post.createdAt)}</span>
         <span>· {post.content?.wordCount ?? 0} từ</span>
       </div>
-      <h3 className="mt-2 font-display font-semibold text-2xl text-foreground">{post.title}</h3>
+      <h2 className="mt-2 font-display font-semibold text-2xl text-foreground">{post.title}</h2>
       {post.summary && <p className="mt-1 text-sm text-muted italic">{post.summary}</p>}
 
       <div className="mt-4 rounded-2xl border border-border bg-surface/50 p-3">
@@ -303,7 +303,7 @@ function PostReview({
               setMood(value);
               if (!pending) void onUpdate({ moodTag: value });
             }}
-            className="h-9 w-40 rounded-full text-sm"
+            className="h-11 w-40 sm:h-9 rounded-full text-sm"
             aria-label="Thẻ tâm trạng"
           >
             {(Object.keys(MOODS) as MoodTag[]).map((m) => (
@@ -313,7 +313,7 @@ function PostReview({
             ))}
           </Select>
         </label>
-        <label className="flex items-center gap-2 text-sm text-muted">
+        <label className="flex min-h-11 items-center gap-2 text-sm text-muted">
           <input
             type="checkbox"
             checked={featured}
@@ -321,7 +321,7 @@ function PostReview({
               setFeatured(e.target.checked);
               if (!pending) void onUpdate({ isFeatured: e.target.checked });
             }}
-            className="size-4 accent-[var(--primary)]"
+            className="size-5 accent-[var(--primary)]"
           />
           <Star className="size-3.5" />
           Nổi bật trên trang chủ
@@ -355,7 +355,7 @@ function NarrationReview({
         Bản lồng tiếng của <span className="text-foreground">{narration.narrator.displayName}</span> ·{" "}
         {formatDate(narration.updatedAt)}
       </p>
-      <h3 className="mt-2 font-display font-semibold text-2xl text-foreground">{narration.post.title}</h3>
+      <h2 className="mt-2 font-display font-semibold text-2xl text-foreground">{narration.post.title}</h2>
       {narration.note && <p className="mt-1 text-sm text-muted italic">“{narration.note}”</p>}
       {narration.audioUrl && (
         <div className="mt-4 rounded-2xl border border-border bg-surface/50 p-3">

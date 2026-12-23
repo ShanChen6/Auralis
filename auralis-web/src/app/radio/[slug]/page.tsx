@@ -65,7 +65,7 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
           </Link>
           <div>
             <p className="text-sm text-white/85">{categoryMoodLabel(post.category?.name, post.moodTag)}</p>
-            <h1 className="mt-1 max-w-3xl font-display text-4xl leading-[1.1] font-semibold text-balance sm:text-6xl">
+            <h1 className="mt-1 max-w-2xl font-display text-4xl leading-[1.1] font-semibold text-balance sm:text-6xl">
               {post.title}
             </h1>
             <p className="mt-3 text-white/90">Viết bởi {post.author.displayName}</p>

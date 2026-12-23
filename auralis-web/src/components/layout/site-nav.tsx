@@ -22,7 +22,7 @@ export function NavLinks({ path }: { path: string | null }) {
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex h-11 flex-1 items-center justify-center border-b-2 px-3 text-sm transition-colors sm:h-16 sm:flex-none",
+          "flex h-11 flex-1 items-center justify-center border-b-2 px-1 whitespace-nowrap sm:px-3 text-sm transition-colors sm:h-16 sm:flex-none",
           active ? "border-primary font-medium text-foreground" : "border-transparent text-muted hover:text-foreground",
         )}
       >

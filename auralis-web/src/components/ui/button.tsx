@@ -18,11 +18,11 @@ const buttonVariants = cva(
         onSceneOutline: "border border-white/50 bg-black/25 text-white hover:bg-black/45",
       },
       size: {
-        sm: "h-9 px-3.5 text-sm",
+        sm: "h-11 sm:h-9 px-3.5 text-sm",
         md: "h-11 px-5",
         lg: "h-12 px-5 sm:px-7 text-base",
         icon: "size-11",
-        "icon-sm": "size-10",
+        "icon-sm": "size-11 sm:size-10",
         "icon-lg": "size-14",
       },
     },

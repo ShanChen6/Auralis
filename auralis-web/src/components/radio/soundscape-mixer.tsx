@@ -20,7 +20,7 @@ export function SoundscapeMixer({ className }: { className?: string }) {
           Âm thanh môi trường
         </h2>
         {anyOn && (
-          <button className="text-xs text-muted hover:text-foreground" onClick={stopAll}>
+          <button className="-my-2 min-h-11 px-2 text-sm text-muted hover:text-foreground" onClick={stopAll}>
             Tắt tất cả
           </button>
         )}
@@ -37,7 +37,7 @@ export function SoundscapeMixer({ className }: { className?: string }) {
                 aria-pressed={on}
                 aria-label={on ? `Tắt ${label}` : `Bật ${label}`}
                 className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-2xl border transition-all duration-500",
+                  "flex size-11 shrink-0 items-center justify-center rounded-2xl border transition-all duration-500",
                   on
                     ? "border-secondary/40 bg-secondary/15 text-secondary "
                     : "border-border text-muted hover:text-foreground",
@@ -49,7 +49,7 @@ export function SoundscapeMixer({ className }: { className?: string }) {
                 <p className={cn("text-sm", on ? "text-foreground" : "text-muted")}>{label}</p>
                 <Slider
                   aria-label={`Âm lượng ${label}`}
-                  className="mt-2"
+                  className="mt-0.5"
                   min={0}
                   max={1}
                   step={0.01}

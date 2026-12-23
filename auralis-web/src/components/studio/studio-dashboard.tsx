@@ -148,7 +148,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
               </li>
             ))}
           </ul>
-          <Link href="/long-tieng" className="mt-3 inline-block text-sm text-primary hover:underline">
+          <Link href="/long-tieng" className="mt-1 inline-flex min-h-11 items-center text-sm text-primary hover:underline">
             Tới trang lồng tiếng cộng đồng →
           </Link>
         </section>

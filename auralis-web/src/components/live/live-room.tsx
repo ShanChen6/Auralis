@@ -94,7 +94,7 @@ function Room({ slug, loggedIn }: { slug: string; loggedIn: boolean }) {
             </motion.div>
             <div className="min-w-0">
               <p className="text-sm text-muted">Đang phát</p>
-              <Link href={`/radio/${track.slug}`} className="mt-1 block font-display font-semibold text-2xl text-foreground hover:text-primary">
+              <Link href={`/radio/${track.slug}`} className="block py-1.5 font-display font-semibold text-2xl text-foreground hover:text-primary">
                 {track.title}
               </Link>
               <p className="text-sm text-muted">{track.artist}</p>
@@ -103,7 +103,7 @@ function Room({ slug, loggedIn }: { slug: string; loggedIn: boolean }) {
                 <div className="h-1 overflow-hidden rounded-full bg-foreground/10">
                   <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear" style={{ width: `${progress * 100}%` }} />
                 </div>
-                <div className="mt-1.5 flex justify-between text-[11px] text-muted tabular-nums">
+                <div className="mt-1.5 flex justify-between text-xs text-muted tabular-nums">
                   <span>{formatTime(Math.min(position, track.duration))}</span>
                   <span>{formatTime(track.duration)}</span>
                 </div>

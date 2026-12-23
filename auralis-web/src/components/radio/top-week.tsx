@@ -15,15 +15,13 @@ export function TopOfWeek({ posts }: { posts: RankedPost[] }) {
           <div className="size-14 shrink-0 overflow-hidden rounded-lg">
             <CoverArt slug={post.slug} mood={post.moodTag} coverUrl={post.coverUrl} title={post.title} />
           </div>
-          <div className="min-w-0 flex-1">
-            <Link href={`/radio/${post.slug}`} className="block truncate font-medium text-foreground transition-colors hover:text-primary">
-              {post.title}
-            </Link>
-            <p className="mt-0.5 truncate text-sm text-muted">
+          <Link href={`/radio/${post.slug}`} className="group min-w-0 flex-1">
+            <span className="block truncate font-medium text-foreground transition-colors group-hover:text-primary">{post.title}</span>
+            <span className="mt-0.5 block truncate text-sm text-muted">
               {MOODS[post.moodTag]?.label}
               {post.weeklyListens > 0 && ` · ${post.weeklyListens} lượt nghe`}
-            </p>
-          </div>
+            </span>
+          </Link>
           <PlayPostButton post={post} queue={posts} variant="ghost" size="icon" />
         </li>
       ))}

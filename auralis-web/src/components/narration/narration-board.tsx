@@ -137,12 +137,12 @@ function OpenPostCard({
         </span>
         {status && <Badge tone={NARRATION_STATUS[status].tone}>{NARRATION_STATUS[status].label}</Badge>}
       </div>
-      <h3 className="mt-2 font-display font-semibold text-2xl text-foreground">{post.title}</h3>
+      <h2 className="mt-2 font-display font-semibold text-2xl text-foreground">{post.title}</h2>
       {post.summary && <p className="mt-1 text-sm text-muted italic">{post.summary}</p>}
 
       {content && (
         <div className="mt-4">
-          <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-sm text-primary" aria-expanded={open}>
+          <button onClick={() => setOpen((o) => !o)} className="flex min-h-11 items-center gap-1 text-sm text-primary sm:min-h-6" aria-expanded={open}>
             <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
             {open ? "Thu gọn kịch bản" : "Xem kịch bản để thu âm"}
           </button>

@@ -10,7 +10,7 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <div className="grid gap-3 pt-8 pb-6 sm:pt-12 sm:pb-8 lg:grid-cols-[1fr_340px] lg:items-end lg:gap-10">
-        <h1 className="font-display text-[2rem] leading-[1.1] font-semibold text-foreground sm:text-5xl">
+        <h1 className="font-display text-[clamp(1.625rem,8.2vw,2rem)] leading-[1.1] font-semibold text-foreground sm:text-5xl">
           Đọc chậm, nghe sâu, <br className="sm:hidden" />
           lòng dịu lại.
         </h1>

@@ -98,7 +98,7 @@ export function CreatorEditor() {
                 aria-checked={mood === m}
                 onClick={() => setMood(m)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                  "min-h-11 rounded-full border px-3.5 sm:min-h-9 text-sm transition-colors",
                   mood === m ? "border-primary/60 bg-highlight text-primary" : "border-border text-muted hover:text-foreground",
                 )}
               >
@@ -137,7 +137,7 @@ export function CreatorEditor() {
               </span>
               <button
                 type="button"
-                className="rounded-full px-2 py-1 text-primary hover:bg-highlight"
+                className="min-h-11 rounded-full px-2 text-primary sm:min-h-7 hover:bg-highlight"
                 onClick={() => setContent((c) => `${c.trimEnd()}\n\n`)}
               >
                 + Ngắt đoạn

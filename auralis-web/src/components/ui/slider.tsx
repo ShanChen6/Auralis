@@ -8,7 +8,7 @@ export function Slider({ className, ...props }: ComponentProps<typeof SliderPrim
   return (
     <SliderPrimitive.Root
       className={cn(
-        "group relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50",
+        "group relative flex min-h-6 w-full touch-none items-center select-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -18,7 +18,7 @@ export function Slider({ className, ...props }: ComponentProps<typeof SliderPrim
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={props["aria-label"]}
-        className="block size-3.5 rounded-full bg-foreground shadow transition-transform group-hover:scale-125 focus-visible:scale-125"
+        className="relative block size-3.5 after:absolute after:-inset-[15px] after:content-[''] rounded-full bg-foreground shadow transition-transform group-hover:scale-125 focus-visible:scale-125"
       />
     </SliderPrimitive.Root>
   );

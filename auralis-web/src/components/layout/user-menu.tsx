@@ -18,7 +18,7 @@ export function UserMenu() {
     void load();
   }, [load]);
 
-  if (status !== "ready") return <span className="size-10" aria-hidden />;
+  if (status !== "ready") return <span className="size-11 sm:size-10" aria-hidden />;
   if (!user) {
     return (
       <Button asChild size="sm" variant="outline">
@@ -42,7 +42,7 @@ export function UserMenu() {
       <PopoverTrigger asChild>
         <button
           aria-label={`Tài khoản ${user.displayName}`}
-          className="flex size-10 items-center justify-center rounded-full bg-surface-strong font-semibold text-foreground transition-colors hover:text-primary"
+          className="flex size-11 items-center justify-center rounded-full bg-surface-strong sm:size-10 font-semibold text-foreground transition-colors hover:text-primary"
         >
           {user.displayName.charAt(0).toUpperCase()}
         </button>
@@ -55,14 +55,14 @@ export function UserMenu() {
         <div className="my-1 h-px bg-border" />
         {links.map(({ href, label, icon: Icon }) => (
           <PopoverClose asChild key={href}>
-            <Link href={href} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-foreground hover:bg-foreground/5">
+            <Link href={href} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm sm:py-2 text-foreground hover:bg-foreground/5">
               <Icon className="size-4 text-muted" />
               {label}
             </Link>
           </PopoverClose>
         ))}
         <button
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-muted hover:bg-foreground/5 hover:text-foreground"
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm sm:py-2 text-muted hover:bg-foreground/5 hover:text-foreground"
           onClick={async () => {
             await useSession.getState().logout();
             router.push("/");
