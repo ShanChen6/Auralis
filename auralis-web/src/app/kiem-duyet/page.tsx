@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Kiểm duyệt" };
 
 export default function ModerationPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="mb-8 font-display font-semibold text-4xl text-balance text-foreground">Kiểm duyệt nội dung</h1>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <h1 className="mb-5 font-display text-3xl font-semibold text-balance text-foreground">Kiểm duyệt</h1>
       <RequireAuth roles={["EDITOR", "ADMIN"]}>
         <ModerationDashboard />
       </RequireAuth>

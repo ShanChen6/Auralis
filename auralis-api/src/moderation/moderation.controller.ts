@@ -73,6 +73,12 @@ export class ModerationController {
     return this.moderation.rejectPost(user.sub, id, body);
   }
 
+  /** Gỡ bài đã xuất bản, đưa về hàng chờ duyệt */
+  @Patch('posts/:id/unpublish')
+  unpublish(@Param('id', ParseUUIDPipe) id: string): Promise<ReviewPost> {
+    return this.moderation.unpublishPost(id);
+  }
+
   @Patch('posts/:id')
   update(
     @Param('id', ParseUUIDPipe) id: string,

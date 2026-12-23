@@ -4,7 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { estimateTimestamps, splitParagraphs } from '../common/text.js';
+import {
+  countWords,
+  estimateTimestamps,
+  splitParagraphs,
+} from '../common/text.js';
 import {
   AudioSource,
   AudioStatus,
@@ -86,14 +90,19 @@ export class ModerationService {
   async stats(): Promise<{
     pendingPosts: number;
     submittedNarrations: number;
+    publishedPosts: number;
+    rejectedPosts: number;
   }> {
-    const [pendingPosts, submittedNarrations] = await Promise.all([
-      this.prisma.post.count({ where: { status: PostStatus.PENDING } }),
-      this.prisma.narrationClaim.count({
-        where: { status: NarrationStatus.SUBMITTED },
-      }),
-    ]);
-    return { pendingPosts, submittedNarrations };
+    const [pendingPosts, submittedNarrations, publishedPosts, rejectedPosts] =
+      await Promise.all([
+        this.prisma.post.count({ where: { status: PostStatus.PENDING } }),
+        this.prisma.narrationClaim.count({
+          where: { status: NarrationStatus.SUBMITTED },
+        }),
+        this.prisma.post.count({ where: { status: PostStatus.PUBLISHED } }),
+        this.prisma.post.count({ where: { status: PostStatus.REJECTED } }),
+      ]);
+    return { pendingPosts, submittedNarrations, publishedPosts, rejectedPosts };
   }
 
   listPosts(status: PostStatus): Promise<ReviewPost[]> {
@@ -158,16 +167,73 @@ export class ModerationService {
     });
   }
 
+  /** Biên tập bài viết. Slug giữ nguyên khi đổi tiêu đề để không hỏng link đã chia sẻ. */
   async updatePost(id: string, input: UpdatePostInput): Promise<ReviewPost> {
-    await this.findPost(id);
+    const current = await this.findPost(id);
+    const { content, categorySlug, summary, ...rest } = input;
+    if (categorySlug) {
+      const category = await this.prisma.category.findUnique({
+        where: { slug: categorySlug },
+        select: { id: true },
+      });
+      if (!category) throw new BadRequestException('Chuyên mục không tồn tại');
+    }
     const post = await this.prisma.post.update({
       where: { id },
-      data: input,
+      data: {
+        ...rest,
+        ...(summary !== undefined ? { summary: summary || null } : {}),
+        ...(categorySlug !== undefined
+          ? {
+              category: categorySlug
+                ? { connect: { slug: categorySlug } }
+                : { disconnect: true },
+            }
+          : {}),
+        ...(content !== undefined
+          ? {
+              content: {
+                update: {
+                  content,
+                  wordCount: countWords(content),
+                  // Đoạn văn đã đổi: ước lượng lại mốc thời gian theo audio đang có
+                  ...(current.audioUrl && current.duration
+                    ? {
+                        timestamps: estimateTimestamps(
+                          splitParagraphs(content),
+                          current.duration,
+                        ),
+                      }
+                    : {}),
+                },
+              },
+            }
+          : {}),
+      },
       select: reviewSelect,
     });
     if (post.status === PostStatus.PUBLISHED) {
       await this.events.postsChanged([post.slug]);
     }
+    return post;
+  }
+
+  /** Gỡ bài khỏi trang công khai, đưa về hàng chờ duyệt để sửa, đăng lại hoặc từ chối */
+  async unpublishPost(id: string): Promise<ReviewPost> {
+    const current = await this.findPost(id);
+    if (current.status !== PostStatus.PUBLISHED) {
+      throw new ConflictException('Chỉ gỡ được bài đã xuất bản');
+    }
+    const post = await this.prisma.post.update({
+      where: { id },
+      data: {
+        status: PostStatus.PENDING,
+        publishedAt: null,
+        isFeatured: false,
+      },
+      select: reviewSelect,
+    });
+    await this.events.postsChanged([post.slug]);
     return post;
   }
 
@@ -328,7 +394,13 @@ export class ModerationService {
   private async findPost(id: string) {
     const post = await this.prisma.post.findUnique({
       where: { id },
-      select: { id: true, status: true, audioStatus: true },
+      select: {
+        id: true,
+        status: true,
+        audioStatus: true,
+        audioUrl: true,
+        duration: true,
+      },
     });
     if (!post) throw new NotFoundException('Không tìm thấy bài viết');
     return post;

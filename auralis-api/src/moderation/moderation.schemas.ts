@@ -4,6 +4,7 @@ import {
   NarrationStatus,
   PostStatus,
 } from '../generated/prisma/enums.js';
+import { contentSchema, titleSchema } from '../studio/studio.schemas.js';
 
 export const approvePostSchema = z.object({
   moodTag: z.enum(MoodTag).optional(),
@@ -17,6 +18,12 @@ export const rejectSchema = z.object({
 export type RejectInput = z.infer<typeof rejectSchema>;
 
 export const updatePostSchema = z.object({
+  title: titleSchema.optional(),
+  /** Chuỗi rỗng = bỏ tóm tắt */
+  summary: z.string().trim().max(500).optional(),
+  /** null = bỏ chuyên mục */
+  categorySlug: z.string().max(120).nullable().optional(),
+  content: contentSchema.optional(),
   moodTag: z.enum(MoodTag).optional(),
   isFeatured: z.boolean().optional(),
 });
