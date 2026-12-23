@@ -1,23 +1,15 @@
-# Render Blueprint cho auralis-api + Redis (Dashboard → New → Blueprint → chọn repo).
+# Render Blueprint cho auralis-api (Dashboard → New → Blueprint → chọn repo).
 # Các biến có sync: false sẽ được hỏi khi tạo; giá trị bí mật không lưu trong repo.
-# Đang dùng gói Free để chạy thử: API ngủ sau 15 phút không có truy cập, Redis chỉ lưu trong bộ nhớ.
-# Khi chạy chính thức, đổi plan của auralis-api thành starter.
 services:
-  - type: keyvalue
-    name: auralis-redis
-    plan: free
-    region: singapore
-    maxmemoryPolicy: noeviction # BullMQ yêu cầu, tránh mất job trong hàng đợi
-    ipAllowList: [] # chỉ cho phép kết nối nội bộ
   - type: web
     name: auralis-api
     runtime: docker
     dockerfilePath: ./auralis-api/Dockerfile
     dockerContext: .
-    plan: free
+    plan: starter
     region: singapore
     healthCheckPath: /api/health
-    autoDeployTrigger: commit
+    autoDeploy: true
     branch: main
     envVars:
       - key: NODE_ENV
@@ -31,24 +23,23 @@ services:
       - key: DIRECT_URL
         sync: false
       - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: auralis-redis
-          property: connectionString
+        sync: false
       - key: REDIS_KEY_PREFIX
         value: "auralis:prod:"
       - key: JWT_SECRET
         generateValue: true
       - key: WEB_ORIGIN
-        value: https://auralis-phi-gold.vercel.app
+        sync: false
       - key: WEB_URL
-        value: https://auralis-phi-gold.vercel.app
+        sync: false
       - key: REVALIDATE_SECRET
-        generateValue: true
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
       - key: AUDIO_AI_URL
         sync: false
       - key: AUDIO_AI_API_KEY
-        generateValue: true
+        sync: false
       - key: STORAGE_LOCAL_FALLBACK
         value: "false"
       - key: R2_ACCOUNT_ID
