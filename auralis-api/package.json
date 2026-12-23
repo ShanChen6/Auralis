@@ -21,7 +21,6 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "postinstall": "prisma generate",
     "prebuild": "prisma generate",
-    "vercel:build": "if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy; fi && nest build",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",

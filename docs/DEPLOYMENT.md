@@ -3,10 +3,10 @@
 | Thành phần | Nền tảng đề xuất | Ghi chú |
 | --- | --- | --- |
 | `auralis-web` (Next.js) | **Vercel** | ISR / Cache Components, proxy `/backend/*` tới API |
-| `auralis-api` (NestJS) | **Vercel** (dự án riêng) | Cấu hình `auralis-api/vercel.json`; xem giới hạn bên dưới. Có thể thay bằng Render/Railway với `auralis-api/Dockerfile` |
+| `auralis-api` (NestJS) | **Render** hoặc Railway | Dockerfile `auralis-api/Dockerfile`, cần hỗ trợ WebSocket |
 | `auralis-audio-ai` (FastAPI) | **Hugging Face Spaces** (Docker, CPU) hoặc Render | Dockerfile `auralis-audio-ai/Dockerfile`, cổng 7860 |
-| PostgreSQL | **Neon** (tạo từ Vercel → Storage) | Bật connection pooling |
-| Redis | **Upstash** | Cache, rate limit, quota, hàng đợi BullMQ |
+| PostgreSQL | **Neon** (tạo từ Vercel → Storage), hoặc Supabase | Bật connection pooling |
+| Redis | **Render Key Value** (có trong `render.yaml`), hoặc Upstash | Cache, rate limit, quota, hàng đợi BullMQ |
 | File ảnh / MP3 | **Cloudflare R2** + custom domain | Xem [STORAGE.md](STORAGE.md) |
 
 ## Thứ tự triển khai
@@ -16,23 +16,19 @@
    - **Supabase:** Project Settings → Database. Dùng chuỗi *Transaction pooler* (cổng `6543`) cho `DATABASE_URL` và chuỗi *Direct connection* (cổng `5432`) cho `DIRECT_URL`.
    - **Neon:** dùng endpoint có hậu tố `-pooler` cho `DATABASE_URL` và endpoint thường cho `DIRECT_URL`.
    - Migration chạy qua `DIRECT_URL`, còn ứng dụng chạy qua pooler (PgBouncer) để chịu được nhiều kết nối đồng thời.
-3. **Upstash Redis:** tạo database (chọn region gần API). Dùng chuỗi `rediss://default:<password>@<host>:6379` cho `REDIS_URL`.
+3. **Upstash Redis (tùy chọn, chỉ khi không dùng Redis trong `render.yaml`):** tạo database (chọn region gần API). Dùng chuỗi `rediss://default:<password>@<host>:6379` cho `REDIS_URL`.
 4. **auralis-audio-ai trên Hugging Face Spaces:**
    - Tạo Space, chọn SDK **Docker** (CPU Basic là đủ).
    - Đẩy nội dung thư mục `auralis-audio-ai/` lên repo của Space, và thay `README.md` bằng `deploy/huggingface/README.md` (có sẵn `app_port: 7860`).
    - Đặt các biến trong Settings → Variables and secrets.
    - URL dịch vụ có dạng `https://<user>-<space>.hf.space`.
-5. **auralis-api trên Vercel:** tạo dự án Vercel thứ hai từ cùng repo, đặt *Root Directory* = `auralis-api`, rồi điền các biến bên dưới trước khi deploy.
-   - Bản production tự chạy `prisma migrate deploy` khi build (script `vercel:build`), bản preview thì không.
-   - Đặt `DISABLE_QUEUE=true`: worker BullMQ cần tiến trình chạy liên tục nên không chạy trong Vercel Functions. Khi đó tạo Radio AI trả 503, các tính năng khác vẫn hoạt động.
-   - Gói Hobby đóng kết nối WebSocket sau tối đa 300 giây; phòng nghe tự kết nối và vào lại phòng.
-
-   **Cách khác, auralis-api trên Render:** New → Blueprint → chọn repo (dùng `render.yaml`), rồi điền các biến bên dưới.
+5. **auralis-api trên Render:** New → Blueprint → chọn repo (dùng `render.yaml`), rồi điền các biến bên dưới.
    - Khi khởi động, container tự chạy `prisma migrate deploy`. Nếu muốn dùng Pre-Deploy Command riêng thì đặt `RUN_MIGRATIONS=false`.
-   - Gói Free của Render sẽ ngủ sau 15 phút không có truy cập, làm WebSocket và hàng đợi bị gián đoạn. Nên dùng gói Starter trở lên.
+   - Blueprint tạo sẵn Redis (Render Key Value) và tự nối vào `REDIS_URL`, nên không cần Upstash. `REVALIDATE_SECRET` và `AUDIO_AI_API_KEY` được sinh tự động: sao chép sang Vercel và dịch vụ audio-ai.
+   - `render.yaml` đang đặt gói Free để chạy thử. Gói Free của Render sẽ ngủ sau 15 phút không có truy cập, làm WebSocket và hàng đợi bị gián đoạn. Khi chạy chính thức nên đổi sang gói Starter trở lên.
 6. **auralis-web trên Vercel:** Import repo, đặt *Root Directory* = `auralis-web` (Vercel tự nhận pnpm workspace), rồi điền các biến bên dưới.
 7. **Seed (tùy chọn):** chỉ tạo chuyên mục. Không chạy `pnpm db:seed` trên production, vì seed chứa tài khoản mẫu với mật khẩu công khai.
-   Chạy trong SQL Editor của Neon:
+   Chạy trong SQL Editor của Neon/Supabase:
 
    ```sql
    INSERT INTO categories (id, name, slug, sort_order, updated_at) VALUES
@@ -59,7 +55,7 @@
 | `NEXT_PUBLIC_SOCKET_URL` | `https://auralis-api.onrender.com` | Socket.io (phòng nghe chung) |
 | `REVALIDATE_SECRET` | chuỗi ngẫu nhiên ≥ 32 ký tự | Phải trùng với API |
 
-### auralis-api (Vercel / Render / Railway)
+### auralis-api (Render / Railway)
 
 | Biến | Ví dụ | Bắt buộc |
 | --- | --- | --- |
@@ -82,7 +78,6 @@
 | `TRUST_PROXY` | `2` | Số proxy phía trước: Render (1) + Vercel rewrite (1) |
 | `RADIO_MAX_WORDS` | `3000` | |
 | `VOICESTUDIO_VOICE` | `auralis-studio` | |
-| `DISABLE_QUEUE` | `true` | ✓ khi chạy trên Vercel |
 
 ### auralis-audio-ai (Hugging Face Spaces / Render)
 
