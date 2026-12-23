@@ -69,7 +69,7 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
               {post.title}
             </h1>
             <p className="mt-3 text-white/90">Viết bởi {post.author.displayName}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white">
               {meta.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-1.5">
                   <Icon className="size-4" />
