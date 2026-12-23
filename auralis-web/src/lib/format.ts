@@ -8,7 +8,7 @@ export type MoodTag =
   | "LONELY"
   | "MOTIVATED";
 
-/** Nhãn tiếng Việt; cảnh minh họa tương ứng nằm ở components/radio/mood-scene.tsx */
+/** Nhãn tiếng Việt; ảnh bìa tương ứng nằm ở public/scenes */
 export const MOODS: Record<MoodTag, { label: string }> = {
   CALM: { label: "Bình yên" },
   HEALING: { label: "Chữa lành" },

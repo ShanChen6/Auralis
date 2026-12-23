@@ -18,7 +18,7 @@ Biến môi trường:
 | Thư mục | Nội dung |
 | --- | --- |
 | `src/app/globals.css` | Design System: token màu Tối (đêm xanh rêu) / Sáng (sương sớm), tiện ích `panel`, `scene-scrim`, `tuner-ticks` |
-| `src/app/page.tsx` | Trang chủ: `RadioStage` (cảnh minh họa + thanh dò sóng) + danh sách "Mới lên sóng" |
+| `src/app/page.tsx` | Trang chủ: `RadioStage` (ảnh minh họa + thanh dò sóng) + danh sách "Mới lên sóng" |
 | `src/app/radio/[slug]/` | Trang chi tiết Interactive Storytelling + Soundscape Mixer |
 | `src/components/ui/` | Button, Slider, Popover (phong cách shadcn, sửa trực tiếp được) |
 | `src/components/player/` | `AudioEngine` (một thẻ `<audio>` duy nhất ở layout gốc) + `MiniPlayer` |
@@ -37,5 +37,5 @@ Biến môi trường:
 - **Đồng bộ chữ:** `findActiveParagraph` tìm đoạn đang đọc theo `timestamps` từ API (đã cộng intro 3s). Khi người dùng tự cuộn, trang ngừng tự cuộn trong 4s.
 - **Font:** Bricolage Grotesque (tiêu đề) + Be Vietnam Pro (giao diện) + Lora (nội dung) qua `next/font/google`, có subset `vietnamese`.
 - **shadcn/ui:** `components.json` đã cấu hình sẵn. Khi mạng cho phép, có thể chạy `pnpm dlx shadcn@latest add <component>` để thêm component.
-- **Ảnh bìa:** bài chưa có `coverUrl` sẽ dùng một trong 3 ảnh của tâm trạng đó trong `public/scenes` (`CoverArt` + `SceneCover`). Mỗi ảnh có hai cỡ: `calm-1.webp` (1248×832) và `calm-1-480.webp`. Ảnh không tải được thì hiện cảnh SVG tương ứng (`MoodScene`).
+- **Ảnh bìa:** bài chưa có `coverUrl` sẽ dùng một trong 3 ảnh của tâm trạng đó trong `public/scenes` (`CoverArt` + `SceneCover`). Mỗi ảnh có hai cỡ: `calm-1.webp` (1248×832) và `calm-1-480.webp`.
 - **API tắt lúc build:** trang vẫn build được và hiển thị trạng thái trống, rồi tự làm mới sau khoảng 1 phút khi API chạy lại.
