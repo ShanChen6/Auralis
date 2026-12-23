@@ -75,7 +75,7 @@ export function NarrationBoard() {
     <div className="space-y-4">
       {error && <Alert>{error}</Alert>}
       {posts.length === 0 && (
-        <p className="rounded-3xl border border-dashed border-border p-10 text-center text-muted">
+        <p className="rounded-2xl border border-dashed border-border p-10 text-center text-muted">
           Hiện chưa có bài nào cần giọng đọc. Cảm ơn bạn đã ghé!
         </p>
       )}
@@ -127,7 +127,7 @@ function OpenPostCard({
   const canRecord = claim && (claim.status === "CLAIMED" || claim.status === "REJECTED");
 
   return (
-    <article className="glass rounded-3xl p-5 sm:p-6">
+    <article className="panel rounded-2xl p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <Badge tone="lavender">{MOODS[post.moodTag]?.label}</Badge>
         <span>{post.author.displayName}</span>
@@ -137,7 +137,7 @@ function OpenPostCard({
         </span>
         {status && <Badge tone={NARRATION_STATUS[status].tone}>{NARRATION_STATUS[status].label}</Badge>}
       </div>
-      <h3 className="mt-2 font-serif text-2xl text-foreground">{post.title}</h3>
+      <h3 className="mt-2 font-display font-semibold text-2xl text-foreground">{post.title}</h3>
       {post.summary && <p className="mt-1 text-sm text-muted italic">{post.summary}</p>}
 
       {content && (
@@ -157,7 +157,7 @@ function OpenPostCard({
       )}
 
       {claim?.status === "REJECTED" && claim.rejectReason && (
-        <p className="mt-3 text-sm text-red-300">Phản hồi: {claim.rejectReason}</p>
+        <p className="mt-3 text-sm text-danger">Phản hồi: {claim.rejectReason}</p>
       )}
 
       {canRecord && (

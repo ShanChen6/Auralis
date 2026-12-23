@@ -15,9 +15,9 @@ import { useSession } from "@/store/session";
 import { type FloatingReaction, useLiveRoom } from "./use-live-room";
 
 const REACTIONS: { type: ReactionType; label: string; icon: typeof Heart; color: string }[] = [
-  { type: "heart", label: "Thả tim", icon: Heart, color: "text-rose-400" },
-  { type: "tea", label: "Mời tách trà ấm", icon: Coffee, color: "text-amber-400" },
-  { type: "star", label: "Tặng ngôi sao", icon: Star, color: "text-yellow-300" },
+  { type: "heart", label: "Thả tim", icon: Heart, color: "text-live" },
+  { type: "tea", label: "Mời tách trà ấm", icon: Coffee, color: "text-primary" },
+  { type: "star", label: "Tặng ngôi sao", icon: Star, color: "text-secondary" },
 ];
 
 export function LiveRoom({ slug }: { slug: string }) {
@@ -54,19 +54,18 @@ function Room({ slug, loggedIn }: { slug: string; loggedIn: boolean }) {
 
   const track = room.track;
   const progress = track ? Math.min(1, position / track.duration) : 0;
-  const inGap = track ? position >= track.duration : false;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <section className="glass relative overflow-hidden rounded-[32px] p-6 sm:p-8">
+      <section className="panel relative overflow-hidden rounded-2xl p-6 sm:p-8">
         <ReactionLayer reactions={live.reactions} />
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
           {room.status === "LIVE" ? (
-            <span className="flex items-center gap-2 rounded-full bg-rose-500/15 px-3 py-1 font-medium tracking-widest text-rose-300 uppercase">
+            <span className="flex items-center gap-2 rounded-full bg-live/15 px-3 py-1 font-medium text-live">
               <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-rose-400 opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-rose-400" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-live opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-live" />
               </span>
               Trực tiếp
             </span>
@@ -77,10 +76,10 @@ function Room({ slug, loggedIn }: { slug: string; loggedIn: boolean }) {
             <Users className="size-3.5" />
             {room.listeners} người đang nghe
           </span>
-          {!live.connected && <span className="text-amber-300">Mất kết nối, đang nối lại…</span>}
+          {!live.connected && <span className="text-primary">Mất kết nối, đang nối lại…</span>}
         </div>
 
-        <h1 className="mt-4 font-serif text-3xl text-foreground sm:text-4xl">{room.name}</h1>
+        <h1 className="mt-4 font-display font-semibold text-3xl text-foreground sm:text-4xl">{room.name}</h1>
         {room.description && <p className="mt-2 text-muted">{room.description}</p>}
 
         {track ? (
@@ -89,16 +88,13 @@ function Room({ slug, loggedIn }: { slug: string; loggedIn: boolean }) {
               key={track.postId}
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              className={cn(
-                "aspect-square w-40 overflow-hidden rounded-[28px] sm:w-full",
-                listening && !inGap && "shadow-glow",
-              )}
+              className="aspect-square w-40 overflow-hidden rounded-xl sm:w-full"
             >
               <CoverArt slug={track.slug} mood={track.moodTag} coverUrl={track.coverUrl} title={track.title} />
             </motion.div>
             <div className="min-w-0">
-              <p className="text-xs tracking-[0.2em] text-primary uppercase">Đang phát</p>
-              <Link href={`/radio/${track.slug}`} className="mt-1 block font-serif text-2xl text-foreground hover:text-primary">
+              <p className="text-sm text-muted">Đang phát</p>
+              <Link href={`/radio/${track.slug}`} className="mt-1 block font-display font-semibold text-2xl text-foreground hover:text-primary">
                 {track.title}
               </Link>
               <p className="text-sm text-muted">{track.artist}</p>
@@ -204,7 +200,7 @@ function ReactionLayer({ reactions }: { reactions: FloatingReaction[] }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 3, ease: "easeOut" }}
             >
-              <Icon className="size-7 fill-current drop-shadow-[0_0_12px_currentColor]" />
+              <Icon className="size-7 fill-current" />
             </motion.span>
           );
         })}
@@ -253,8 +249,8 @@ function ChatPanel({
   }
 
   return (
-    <aside className="glass flex h-[520px] flex-col rounded-[32px] p-5 lg:h-auto lg:max-h-[640px]" aria-label="Trò chuyện trong phòng">
-      <h2 className="text-xs font-medium tracking-[0.2em] text-secondary uppercase">Trò chuyện</h2>
+    <aside className="panel flex h-[520px] flex-col rounded-2xl p-5 lg:h-auto lg:max-h-[640px]" aria-label="Trò chuyện trong phòng">
+      <h2 className="font-display text-lg font-semibold text-foreground">Trò chuyện</h2>
       <ol ref={listRef} className="mt-4 flex-1 space-y-3 overflow-y-auto pr-1" aria-live="polite">
         {messages.length === 0 && <li className="text-sm text-muted">Chưa có ai lên tiếng. Gửi lời chào đầu tiên nhé!</li>}
         {messages.map((m) => (

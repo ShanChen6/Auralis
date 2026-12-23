@@ -18,7 +18,7 @@ export function UserMenu() {
     void load();
   }, [load]);
 
-  if (status !== "ready") return <span className="size-8" aria-hidden />;
+  if (status !== "ready") return <span className="size-10" aria-hidden />;
   if (!user) {
     return (
       <Button asChild size="sm" variant="outline">
@@ -42,7 +42,7 @@ export function UserMenu() {
       <PopoverTrigger asChild>
         <button
           aria-label={`Tài khoản ${user.displayName}`}
-          className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-sm font-semibold text-primary-foreground"
+          className="flex size-10 items-center justify-center rounded-full bg-surface-strong font-semibold text-foreground transition-colors hover:text-primary"
         >
           {user.displayName.charAt(0).toUpperCase()}
         </button>

@@ -16,7 +16,6 @@ const SLEEP_OPTIONS: SleepTimerMinutes[] = [15, 30, 60];
 
 export function MiniPlayer() {
   const track = usePlayer((s) => s.queue[s.index] ?? null);
-  const isPlaying = usePlayer((s) => s.isPlaying);
 
   return (
     <AnimatePresence>
@@ -27,25 +26,22 @@ export function MiniPlayer() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 120, opacity: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 30 }}
-          className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-5"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
           role="region"
           aria-label="Trình phát"
         >
-          <div className="glass mx-auto flex max-w-6xl items-center gap-3 rounded-3xl p-2.5 pr-3 shadow-2xl sm:gap-5 sm:p-3 sm:pr-5">
+          {/* Điện thoại: thanh tua nằm sát mép trên của trình phát */}
+          <SeekBar className="flex px-4 pt-3 md:hidden" compact />
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-6 sm:px-6 sm:py-3">
             <Link
               href={`/radio/${track.slug}`}
-              className="flex min-w-0 flex-1 items-center gap-3 sm:w-64 sm:flex-none"
+              className="flex min-w-0 flex-1 items-center gap-3 md:w-64 md:flex-none"
             >
-              <div
-                className={cn(
-                  "size-12 shrink-0 overflow-hidden rounded-2xl transition-shadow duration-700",
-                  isPlaying && "shadow-glow",
-                )}
-              >
+              <div className="size-12 shrink-0 overflow-hidden rounded-lg">
                 <CoverArt slug={track.slug} mood={track.moodTag as MoodTag} title={track.title} />
               </div>
               <div className="min-w-0">
-                <p className="truncate font-serif text-sm font-medium text-foreground">{track.title}</p>
+                <p className="truncate text-sm font-medium text-foreground">{track.title}</p>
                 <p className="truncate text-xs text-muted">{track.artist}</p>
               </div>
             </Link>
@@ -53,13 +49,14 @@ export function MiniPlayer() {
             <Transport />
             <SeekBar className="hidden flex-1 md:flex" />
 
-            <div className="hidden items-center gap-1 sm:flex">
-              <VolumeControl />
-              <QueuePopover />
+            <div className="flex items-center gap-1">
+              <div className="hidden items-center gap-1 sm:flex">
+                <VolumeControl />
+                <QueuePopover />
+              </div>
               <SleepTimerPopover />
             </div>
           </div>
-          <SeekBar className="mx-auto mt-1 flex max-w-6xl px-4 md:hidden" compact />
         </motion.div>
       )}
     </AnimatePresence>
@@ -93,7 +90,7 @@ function SeekBar({ className, compact = false }: { className?: string; compact?:
   const shown = dragging ?? currentTime;
 
   return (
-    <div className={cn("items-center gap-3 text-[11px] tabular-nums text-muted", className)}>
+    <div className={cn("items-center gap-3 text-xs tabular-nums text-muted", className)}>
       {!compact && <span className="w-10 text-right">{formatTime(shown)}</span>}
       <Slider
         aria-label="Tua"
@@ -157,7 +154,7 @@ function QueuePopover() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-80">
-        <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted">Danh sách chờ</p>
+        <p className="mb-3 font-display text-base font-semibold text-foreground">Danh sách chờ</p>
         <ol className="max-h-80 space-y-1 overflow-y-auto">
           {queue.map((t, i) => (
             <li
@@ -218,7 +215,7 @@ function SleepTimerPopover() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" side="top" className="w-60">
-        <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted">Hẹn giờ tắt</p>
+        <p className="mb-1 font-display text-base font-semibold text-foreground">Hẹn giờ tắt</p>
         <p className="mb-3 text-xs text-muted">Âm thanh sẽ nhỏ dần rồi dừng.</p>
         <div className="grid grid-cols-3 gap-2">
           {SLEEP_OPTIONS.map((m) => (

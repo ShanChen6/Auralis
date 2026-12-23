@@ -17,8 +17,8 @@ Biến môi trường:
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `src/app/globals.css` | Design System: token màu Dark (Midnight Indigo) / Light (Warm Paper), tiện ích `glass`, `bg-aurora` |
-| `src/app/page.tsx` | Trang chủ: `SpatialRadioShowcase` + danh sách "Mới lên sóng" |
+| `src/app/globals.css` | Design System: token màu Tối (đêm xanh rêu) / Sáng (sương sớm), tiện ích `panel`, `scene-scrim`, `tuner-ticks` |
+| `src/app/page.tsx` | Trang chủ: `RadioStage` (cảnh minh họa + thanh dò sóng) + danh sách "Mới lên sóng" |
 | `src/app/radio/[slug]/` | Trang chi tiết Interactive Storytelling + Soundscape Mixer |
 | `src/components/ui/` | Button, Slider, Popover (phong cách shadcn, sửa trực tiếp được) |
 | `src/components/player/` | `AudioEngine` (một thẻ `<audio>` duy nhất ở layout gốc) + `MiniPlayer` |
@@ -35,7 +35,7 @@ Biến môi trường:
 
 - **Âm thanh liền mạch khi chuyển trang:** `AudioEngine` và `MiniPlayer` nằm ở `app/layout.tsx`, nên không bị hủy khi điều hướng client-side.
 - **Đồng bộ chữ:** `findActiveParagraph` tìm đoạn đang đọc theo `timestamps` từ API (đã cộng intro 3s). Khi người dùng tự cuộn, trang ngừng tự cuộn trong 4s.
-- **Font:** Be Vietnam Pro (giao diện) + Lora (nội dung) qua `next/font/google`, có subset `vietnamese`.
+- **Font:** Bricolage Grotesque (tiêu đề) + Be Vietnam Pro (giao diện) + Lora (nội dung) qua `next/font/google`, có subset `vietnamese`.
 - **shadcn/ui:** `components.json` đã cấu hình sẵn. Khi mạng cho phép, có thể chạy `pnpm dlx shadcn@latest add <component>` để thêm component.
-- **Ảnh bìa:** bài chưa có `coverUrl` sẽ dùng ảnh bìa sinh tự động theo tâm trạng (`CoverArt`).
+- **Ảnh bìa:** bài chưa có `coverUrl` sẽ dùng cảnh minh họa theo tâm trạng, vẽ bằng SVG (`CoverArt` + `MoodScene`).
 - **API tắt lúc build:** trang vẫn build được và hiển thị trạng thái trống, rồi tự làm mới sau khoảng 1 phút khi API chạy lại.

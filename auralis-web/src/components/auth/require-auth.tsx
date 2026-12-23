@@ -43,7 +43,7 @@ export function RequireAuth({ roles, children }: { roles?: UserRole[]; children:
 function Gate({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
     <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <h1 className="font-serif text-3xl text-foreground">{title}</h1>
+      <h1 className="font-display font-semibold text-3xl text-foreground">{title}</h1>
       <p className="mt-3 text-muted">{text}</p>
       <div className="mt-8">{children}</div>
     </div>

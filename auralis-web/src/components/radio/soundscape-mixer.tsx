@@ -14,9 +14,9 @@ export function SoundscapeMixer({ className }: { className?: string }) {
   const anyOn = Object.values(volumes).some((v) => v > 0);
 
   return (
-    <section className={cn("glass rounded-3xl p-5", className)} aria-labelledby="soundscape-title">
+    <section className={cn("panel rounded-2xl p-5", className)} aria-labelledby="soundscape-title">
       <div className="flex items-baseline justify-between">
-        <h2 id="soundscape-title" className="text-xs font-medium uppercase tracking-[0.2em] text-secondary">
+        <h2 id="soundscape-title" className="font-display text-lg font-semibold text-foreground">
           Âm thanh môi trường
         </h2>
         {anyOn && (
@@ -39,7 +39,7 @@ export function SoundscapeMixer({ className }: { className?: string }) {
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-2xl border transition-all duration-500",
                   on
-                    ? "border-secondary/40 bg-secondary/15 text-secondary shadow-[0_0_30px_-8px] shadow-secondary"
+                    ? "border-secondary/40 bg-secondary/15 text-secondary "
                     : "border-border text-muted hover:text-foreground",
                 )}
               >

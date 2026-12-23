@@ -44,7 +44,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="glass space-y-5 rounded-[28px] p-6 sm:p-8">
+    <form onSubmit={onSubmit} className="panel space-y-5 rounded-2xl p-6 sm:p-8">
       {error && <Alert>{error}</Alert>}
       {mode === "register" ? (
         <>

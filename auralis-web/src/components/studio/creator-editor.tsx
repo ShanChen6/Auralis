@@ -159,16 +159,16 @@ export function CreatorEditor() {
 
       <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
         {isStaff ? (
-          <section className="glass space-y-4 rounded-[28px] p-5">
-            <h2 className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-secondary uppercase">
+          <section className="panel space-y-4 rounded-2xl p-5">
+            <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
               <ShieldCheck className="size-4" />
               Giọng đọc (ban biên tập)
             </h2>
             <AudioChoice value={audio} onChange={setAudio} />
           </section>
         ) : (
-          <section className="glass space-y-3 rounded-[28px] p-5">
-            <h2 className="text-xs font-medium tracking-[0.2em] text-secondary uppercase">Sau khi gửi</h2>
+          <section className="panel space-y-3 rounded-2xl p-5">
+            <h2 className="font-display text-lg font-semibold text-foreground">Sau khi gửi</h2>
             <p className="text-sm leading-relaxed text-foreground/90">
               Ban biên tập sẽ đọc bài, chọn giọng đọc và nhạc nền phù hợp rồi đưa số Radio của bạn lên sóng.
             </p>

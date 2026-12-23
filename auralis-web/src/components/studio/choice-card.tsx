@@ -26,7 +26,7 @@ export function ChoiceCard({
       className={cn(
         "flex items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-300 ease-calm",
         selected
-          ? "border-primary/60 bg-highlight shadow-[0_0_40px_-18px] shadow-primary"
+          ? "border-primary/60 bg-highlight "
           : "border-border bg-surface/40 hover:border-foreground/20",
         className,
       )}

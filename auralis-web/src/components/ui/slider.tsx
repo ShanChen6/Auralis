@@ -13,12 +13,12 @@ export function Slider({ className, ...props }: ComponentProps<typeof SliderPrim
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-foreground/10">
+      <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-foreground/10">
         <SliderPrimitive.Range className="absolute h-full rounded-full bg-primary" />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={props["aria-label"]}
-        className="block size-3 rounded-full bg-foreground shadow transition-transform group-hover:scale-125 focus-visible:scale-125"
+        className="block size-3.5 rounded-full bg-foreground shadow transition-transform group-hover:scale-125 focus-visible:scale-125"
       />
     </SliderPrimitive.Root>
   );

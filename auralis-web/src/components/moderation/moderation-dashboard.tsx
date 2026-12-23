@@ -146,7 +146,7 @@ export function ModerationDashboard() {
             <Loader2 className="size-5 animate-spin" />
           </div>
         ) : list.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-border p-10 text-center text-muted">Không có mục nào ở đây.</p>
+          <p className="rounded-2xl border border-dashed border-border p-10 text-center text-muted">Không có mục nào ở đây.</p>
         ) : tab === "NARRATIONS" ? (
           narrations!.map((n) => (
             <NarrationReview
@@ -250,7 +250,7 @@ function PostReview({
   const pending = post.status === "PENDING";
 
   return (
-    <article className="glass rounded-3xl p-5 sm:p-6">
+    <article className="panel rounded-2xl p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <Badge tone={status.tone}>{status.label}</Badge>
         {post.category && <span>{post.category.name}</span>}
@@ -258,7 +258,7 @@ function PostReview({
         <span>· {formatDate(post.createdAt)}</span>
         <span>· {post.content?.wordCount ?? 0} từ</span>
       </div>
-      <h3 className="mt-2 font-serif text-2xl text-foreground">{post.title}</h3>
+      <h3 className="mt-2 font-display font-semibold text-2xl text-foreground">{post.title}</h3>
       {post.summary && <p className="mt-1 text-sm text-muted italic">{post.summary}</p>}
 
       <div className="mt-4 rounded-2xl border border-border bg-surface/50 p-3">
@@ -291,7 +291,7 @@ function PostReview({
       )}
 
       {post.content && <ContentPreview content={post.content.content} />}
-      {post.rejectReason && <p className="mt-3 text-sm text-red-300">Lý do từ chối: {post.rejectReason}</p>}
+      {post.rejectReason && <p className="mt-3 text-sm text-danger">Lý do từ chối: {post.rejectReason}</p>}
 
       <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
         <label className="flex items-center gap-2 text-sm text-muted">
@@ -350,12 +350,12 @@ function NarrationReview({
   onReject: (reason: string) => Promise<void>;
 }) {
   return (
-    <article className="glass rounded-3xl p-5 sm:p-6">
+    <article className="panel rounded-2xl p-5 sm:p-6">
       <p className="text-xs text-muted">
         Bản lồng tiếng của <span className="text-foreground">{narration.narrator.displayName}</span> ·{" "}
         {formatDate(narration.updatedAt)}
       </p>
-      <h3 className="mt-2 font-serif text-2xl text-foreground">{narration.post.title}</h3>
+      <h3 className="mt-2 font-display font-semibold text-2xl text-foreground">{narration.post.title}</h3>
       {narration.note && <p className="mt-1 text-sm text-muted italic">“{narration.note}”</p>}
       {narration.audioUrl && (
         <div className="mt-4 rounded-2xl border border-border bg-surface/50 p-3">
