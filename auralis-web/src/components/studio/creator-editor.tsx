@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { api } from "@/lib/client-api";
 import { MOODS, type MoodTag } from "@/lib/format";
-import { countWords, estimateMinutes, splitParagraphs } from "@/lib/studio";
+import { AI_AUDIO_ENABLED, countWords, estimateMinutes, splitParagraphs } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 import { AudioChoice, type AudioChoiceValue, DEFAULT_AUDIO_CHOICE, audioPayload } from "./audio-choice";
 
@@ -170,7 +170,9 @@ export function CreatorEditor() {
           <section className="panel space-y-3 rounded-2xl p-5">
             <h2 className="font-display text-lg font-semibold text-foreground">Sau khi gửi</h2>
             <p className="text-sm leading-relaxed text-foreground/90">
-              Ban biên tập sẽ đọc bài, chọn giọng đọc và nhạc nền phù hợp rồi đưa số Radio của bạn lên sóng.
+              {AI_AUDIO_ENABLED
+                ? "Ban biên tập sẽ đọc bài, chọn giọng đọc và nhạc nền phù hợp rồi đưa số Radio của bạn lên sóng."
+                : "Ban biên tập sẽ đọc bài rồi xuất bản trên Auralis."}
             </p>
             {quota?.limit != null && (
               <p className="text-xs text-muted">

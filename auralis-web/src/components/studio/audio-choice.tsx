@@ -1,7 +1,7 @@
 "use client";
 
 import { AudioLines, Mic, PenLine, Sparkles } from "lucide-react";
-import { AI_MUSIC, AI_VOICES } from "@/lib/studio";
+import { AI_AUDIO_ENABLED, AI_MUSIC, AI_VOICES } from "@/lib/studio";
 import { AudioUpload, type UploadedAudio } from "./audio-upload";
 import { ChoiceCard } from "./choice-card";
 
@@ -17,7 +17,7 @@ export interface AudioChoiceValue {
 }
 
 export const DEFAULT_AUDIO_CHOICE: AudioChoiceValue = {
-  mode: "ai",
+  mode: AI_AUDIO_ENABLED ? "ai" : "none",
   voice: "female_warm",
   music: "piano_rain",
   upload: null,
@@ -48,13 +48,15 @@ export function AudioChoice({
   return (
     <div className="space-y-4">
       <div role="radiogroup" aria-label="Cách tạo âm thanh" className="grid gap-2">
-        <ChoiceCard
-          selected={value.mode === "ai"}
-          onSelect={() => set({ mode: "ai" })}
-          icon={<Sparkles className="size-4" />}
-          title="Tạo Radio AI tự động"
-          description="Giọng đọc AI + nhạc nền, tự hậu kỳ."
-        />
+        {AI_AUDIO_ENABLED && (
+          <ChoiceCard
+            selected={value.mode === "ai"}
+            onSelect={() => set({ mode: "ai" })}
+            icon={<Sparkles className="size-4" />}
+            title="Tạo Radio AI tự động"
+            description="Giọng đọc AI + nhạc nền, tự hậu kỳ."
+          />
+        )}
         <ChoiceCard
           selected={value.mode === "upload"}
           onSelect={() => set({ mode: "upload" })}
@@ -68,7 +70,7 @@ export function AudioChoice({
             onSelect={() => set({ mode: "none" })}
             icon={<PenLine className="size-4" />}
             title="Chỉ đăng chữ"
-            description="Tạo giọng đọc sau trong trang kiểm duyệt."
+            description={AI_AUDIO_ENABLED ? "Tạo giọng đọc sau trong trang kiểm duyệt." : "Đăng như một bài blog, không kèm âm thanh."}
           />
         )}
       </div>

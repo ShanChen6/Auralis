@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, Select, Textarea } from "@/components/ui/input";
 import { api } from "@/lib/client-api";
 import { MOODS, type MoodTag, formatDate, formatTime, musicLabel, voiceLabel } from "@/lib/format";
-import { POST_STATUS, type PostStatus, splitParagraphs } from "@/lib/studio";
+import { AI_AUDIO_ENABLED, POST_STATUS, type PostStatus, splitParagraphs } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 
 interface ReviewPost {
@@ -279,9 +279,11 @@ function PostReview({
           <p className="text-sm text-muted">
             {post.audioStatus === "PROCESSING"
               ? "Radio AI đang được tạo…"
-              : post.audioStatus === "FAILED"
-                ? "Tạo Radio AI lỗi – tác giả có thể tạo lại."
-                : "Bài chỉ có chữ – hãy tạo giọng đọc bên dưới trước hoặc sau khi xuất bản."}
+              : !AI_AUDIO_ENABLED
+                ? "Bài chỉ có chữ, có thể xuất bản ngay."
+                : post.audioStatus === "FAILED"
+                  ? "Tạo Radio AI lỗi – tác giả có thể tạo lại."
+                  : "Bài chỉ có chữ – hãy tạo giọng đọc bên dưới trước hoặc sau khi xuất bản."}
           </p>
         )}
       </div>
@@ -383,8 +385,11 @@ function AudioCreator({
   hasAudio: boolean;
   onSubmit: (audio: NonNullable<ReturnType<typeof audioPayload>>) => Promise<void>;
 }) {
-  const [open, setOpen] = useState(!hasAudio);
-  const [value, setValue] = useState<AudioChoiceValue>(DEFAULT_AUDIO_CHOICE);
+  const [open, setOpen] = useState(AI_AUDIO_ENABLED && !hasAudio);
+  const [value, setValue] = useState<AudioChoiceValue>({
+    ...DEFAULT_AUDIO_CHOICE,
+    mode: AI_AUDIO_ENABLED ? "ai" : "upload",
+  });
   const [busy, setBusy] = useState(false);
   const payload = audioPayload(value);
 
@@ -392,7 +397,7 @@ function AudioCreator({
     return (
       <Button variant="ghost" size="sm" className="mt-3" onClick={() => setOpen(true)}>
         <Mic className="size-3.5" />
-        Thay giọng đọc
+        {hasAudio ? "Thay giọng đọc" : "Gắn bản thu"}
       </Button>
     );
   }
@@ -400,7 +405,7 @@ function AudioCreator({
     <section className="mt-4 rounded-2xl border border-secondary/25 bg-secondary/5 p-4" aria-label="Tạo giọng đọc">
       <p className="mb-3 flex items-center gap-2 text-sm font-medium text-secondary">
         <Mic className="size-4" />
-        {hasAudio ? "Thay giọng đọc" : "Tạo giọng đọc cho bài này"}
+        {hasAudio ? "Thay giọng đọc" : AI_AUDIO_ENABLED ? "Tạo giọng đọc cho bài này" : "Gắn bản thu cho bài này"}
       </p>
       <AudioChoice value={value} onChange={setValue} allowNone={false} />
       <div className="mt-4 flex gap-2">
@@ -417,7 +422,7 @@ function AudioCreator({
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
           {value.mode === "ai" ? "Tạo Radio AI" : "Gắn bản thu"}
         </Button>
-        {hasAudio && (
+        {(hasAudio || !AI_AUDIO_ENABLED) && (
           <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
             Hủy
           </Button>

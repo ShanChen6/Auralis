@@ -38,9 +38,9 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
 
   const isAi = post.voiceName?.endsWith("Neural") ?? false;
   const meta = [
-    { icon: Mic2, text: post.narrator ? `CTV · ${post.narrator.displayName}` : voiceLabel(post.voiceName, isAi) },
     ...(post.audioUrl
       ? [
+          { icon: Mic2, text: post.narrator ? `CTV · ${post.narrator.displayName}` : voiceLabel(post.voiceName, isAi) },
           { icon: Music2, text: musicLabel(post.backgroundMusic) },
           { icon: Clock3, text: formatDurationLabel(post.duration) },
         ]

@@ -54,6 +54,7 @@
 | --- | --- | --- |
 | `API_URL` | `https://auralis-api.onrender.com/api` | Server components và proxy `/backend/*` |
 | `NEXT_PUBLIC_SOCKET_URL` | `https://auralis-api.onrender.com` | Socket.io (phòng nghe chung) |
+| `NEXT_PUBLIC_AI_AUDIO` | *(để trống)* | `on` để bật lại tạo Radio AI; để trống là khóa. Cần deploy lại web sau khi đổi |
 | `REVALIDATE_SECRET` | chuỗi ngẫu nhiên ≥ 32 ký tự | Phải trùng với API |
 
 ### auralis-api (Render / Railway)
