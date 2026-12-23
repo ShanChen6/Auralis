@@ -30,6 +30,7 @@ export const metadata: Metadata = {
   title: { default: "Auralis – Trạm Thanh Âm & Cảm Xúc", template: "%s · Auralis" },
   description:
     "Blog tản văn & Radio cộng đồng: đọc và nghe những câu chuyện dịu dàng với giọng đọc truyền cảm.",
+  openGraph: { siteName: "Auralis", locale: "vi_VN", type: "website" },
 };
 
 export const viewport: Viewport = {

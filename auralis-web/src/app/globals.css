@@ -111,6 +111,23 @@
   }
 }
 
+/* Chữ bài viết: người đọc chỉnh cỡ bằng nút "Cỡ chữ" (data-reading-size trên <html>) */
+[data-reading-size="s"] {
+  --reading-scale: 0.9;
+}
+[data-reading-size="l"] {
+  --reading-scale: 1.15;
+}
+[data-reading-size="xl"] {
+  --reading-scale: 1.35;
+}
+@utility reading-text {
+  font-size: calc(1.125rem * var(--reading-scale, 1));
+  @media (width >= 40rem) {
+    font-size: calc(1.25rem * var(--reading-scale, 1));
+  }
+}
+
 /* Vạch chia của thanh dò sóng */
 @utility tuner-ticks {
   background:

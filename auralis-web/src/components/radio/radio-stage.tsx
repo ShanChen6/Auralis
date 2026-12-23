@@ -38,7 +38,7 @@ export function RadioStage({ posts }: { posts: PostCard[] }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-label="Số Radio nổi bật" className="overflow-hidden rounded-2xl border border-border bg-surface">
+      <section aria-label="Bài nổi bật" className="overflow-hidden rounded-2xl border border-border bg-surface">
         <motion.div className="relative h-[500px] touch-pan-y overflow-hidden sm:h-[520px]" onPanEnd={onPanEnd}>
           <AnimatePresence initial={false}>
             <motion.div

@@ -8,17 +8,19 @@ export type MoodTag =
   | "LONELY"
   | "MOTIVATED";
 
-/** Nhãn tiếng Việt; ảnh bìa tương ứng nằm ở public/scenes */
-export const MOODS: Record<MoodTag, { label: string }> = {
-  CALM: { label: "Bình yên" },
-  HEALING: { label: "Chữa lành" },
-  NOSTALGIC: { label: "Hoài niệm" },
-  MELANCHOLY: { label: "Man mác" },
-  ROMANTIC: { label: "Lãng mạn" },
-  HOPEFUL: { label: "Hy vọng" },
-  LONELY: { label: "Cô đơn" },
-  MOTIVATED: { label: "Tiếp lửa" },
+/** Nhãn tiếng Việt, đường dẫn /kham-pha/<slug> và lời dẫn; ảnh bìa tương ứng nằm ở public/scenes */
+export const MOODS: Record<MoodTag, { label: string; slug: string; intro: string }> = {
+  CALM: { label: "Bình yên", slug: "binh-yen", intro: "Những trang viết cho lúc bạn muốn ngồi yên một chút." },
+  HEALING: { label: "Chữa lành", slug: "chua-lanh", intro: "Cho những ngày bạn cần được dịu dàng với chính mình." },
+  NOSTALGIC: { label: "Hoài niệm", slug: "hoai-niem", intro: "Chuyện cũ, người cũ và những nơi mình từng đi qua." },
+  MELANCHOLY: { label: "Man mác", slug: "man-mac", intro: "Nỗi buồn rất nhẹ, không cần gọi tên." },
+  ROMANTIC: { label: "Lãng mạn", slug: "lang-man", intro: "Cho người đang yêu, từng yêu, hoặc sắp yêu." },
+  HOPEFUL: { label: "Hy vọng", slug: "hy-vong", intro: "Để nhớ rằng ngày mai vẫn còn điều hay đang chờ." },
+  LONELY: { label: "Cô đơn", slug: "co-don", intro: "Khi bạn một mình và muốn có ai đó ngồi cạnh." },
+  MOTIVATED: { label: "Tiếp lửa", slug: "tiep-lua", intro: "Thêm một chút sức để bạn đi tiếp." },
 };
+
+export const MOOD_LIST = (Object.keys(MOODS) as MoodTag[]).map((tag) => ({ tag, ...MOODS[tag] }));
 
 export const MUSIC_LABELS: Record<string, string> = {
   piano_rain: "Piano mưa",
@@ -56,6 +58,11 @@ export function formatDurationLabel(seconds: number | null | undefined): string 
   if (!seconds) return "—";
   const minutes = Math.max(1, Math.round(seconds / 60));
   return `${minutes} phút`;
+}
+
+/** Thời gian đọc thầm, khoảng 220 tiếng mỗi phút */
+export function readingTimeLabel(words: number): string {
+  return `${Math.max(1, Math.round(words / 220))} phút đọc`;
 }
 
 export function formatDate(iso: string | null): string {

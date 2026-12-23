@@ -13,7 +13,7 @@ export function SiteHeader() {
           <LogoMark />
           <span className="font-display text-xl font-semibold tracking-tight">Auralis</span>
         </Link>
-        {/* Điện thoại: hàng thứ hai, chia đều ba mục */}
+        {/* Điện thoại: hàng thứ hai, chia đều các mục */}
         <nav aria-label="Điều hướng chính" className="order-last flex w-full sm:order-none sm:w-auto">
           <Suspense fallback={<NavLinks path={null} />}>
             <ActiveNavLinks />

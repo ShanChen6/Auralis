@@ -1,47 +1,58 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import type { MoodTag } from "./format";
 import type { PostCard, PostDetail, PostList, RankedPost } from "./types";
 
 const API_URL = (process.env.API_URL ?? "http://localhost:4000/api").replace(/\/$/, "");
 
-async function getJson<T>(path: string): Promise<T | null> {
+type Result<T> = { ok: true; data: T | null } | { ok: false };
+
+async function getJson<T>(path: string): Promise<Result<T>> {
   try {
     const res = await fetch(`${API_URL}${path}`, { headers: { accept: "application/json" } });
-    if (res.status === 404) return null;
+    if (res.status === 404) return { ok: true, data: null };
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as T;
+    return { ok: true, data: (await res.json()) as T };
   } catch (error) {
     // API tắt (VD: lúc build) thì hiển thị trạng thái trống thay vì làm hỏng trang
     console.warn(`[auralis] Không gọi được API ${path}:`, (error as Error).message);
-    return null;
+    return { ok: false };
   }
+}
+
+/** Giữ kết quả theo `life`; API lỗi (VD: Render đang ngủ) thì chỉ giữ trang trống 30 giây rồi thử lại */
+function keep<T>(result: Result<T>, life: "hours" | "minutes"): T | null {
+  if (result.ok) {
+    if (life === "hours") cacheLife("hours");
+    else cacheLife("minutes");
+    return result.data;
+  }
+  cacheLife({ stale: 30, revalidate: 30, expire: 3600 });
+  return null;
 }
 
 export async function getFeaturedPosts(): Promise<PostCard[]> {
   "use cache";
-  cacheLife("hours");
   cacheTag("posts", "featured");
-  return (await getJson<PostCard[]>("/posts/featured?limit=5")) ?? [];
+  return keep(await getJson<PostCard[]>("/posts/featured?limit=5"), "hours") ?? [];
 }
 
-export async function getLatestPosts(limit = 12): Promise<PostCard[]> {
+/** Trang đầu của danh sách bài, có thể lọc theo tâm trạng; null khi không gọi được API */
+export async function getPosts({ mood, limit = 12 }: { mood?: MoodTag; limit?: number } = {}): Promise<PostList | null> {
   "use cache";
-  cacheLife("hours");
   cacheTag("posts");
-  return (await getJson<PostList>(`/posts?limit=${limit}`))?.items ?? [];
+  return keep(await getJson<PostList>(`/posts?limit=${limit}${mood ? `&mood=${mood}` : ""}`), "hours");
 }
 
 export async function getPost(slug: string): Promise<PostDetail | null> {
   "use cache";
-  cacheLife("hours");
   cacheTag("posts", `post:${slug}`);
-  return getJson<PostDetail>(`/posts/${encodeURIComponent(slug)}`);
+  return keep(await getJson<PostDetail>(`/posts/${encodeURIComponent(slug)}`), "hours");
 }
 
 /** Bảng xếp hạng thay đổi theo lượt nghe → làm mới mỗi vài phút */
 export async function getTopOfWeek(limit = 5): Promise<RankedPost[]> {
   "use cache";
-  cacheLife("minutes");
   cacheTag("top-week");
-  return (await getJson<RankedPost[]>(`/posts/top-week?limit=${limit}`)) ?? [];
+  return keep(await getJson<RankedPost[]>(`/posts/top-week?limit=${limit}`), "minutes") ?? [];
 }

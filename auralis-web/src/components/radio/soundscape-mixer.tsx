@@ -25,7 +25,7 @@ export function SoundscapeMixer({ className }: { className?: string }) {
           </button>
         )}
       </div>
-      <p className="mt-1 text-xs text-muted">Trộn thêm không gian, chạy song song với số Radio.</p>
+      <p className="mt-1 text-xs text-muted">Bật tiếng mưa, tiếng lửa hay tiếng sóng trong lúc đọc.</p>
       <ul className="mt-4 space-y-3">
         {SOUNDSCAPE_CHANNELS.map(({ id, label }) => {
           const Icon = ICONS[id];
