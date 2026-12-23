@@ -37,5 +37,5 @@ export function ThemeToggle() {
   );
 }
 
-/** Chạy trước khi vẽ trang để không bị nháy sai giao diện. */
-export const themeScript = `(function(){try{var t=localStorage.getItem("auralis-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})()`;
+/** Chạy trước khi vẽ trang để không bị nháy sai giao diện hoặc sai cỡ chữ bài viết. */
+export const themeScript = `(function(){try{var t=localStorage.getItem("auralis-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var r=localStorage.getItem("auralis-reading-size");if(r)document.documentElement.dataset.readingSize=r}catch(e){}})()`;

@@ -1,26 +1,40 @@
-import { ArrowLeft, CalendarDays, Clock3, Mic2, Music2 } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarDays, Clock3, Mic2, Music2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CoverArt } from "@/components/radio/cover-art";
 import { PlayPostButton } from "@/components/radio/play-post-button";
+import { ReadingProgress } from "@/components/radio/reading-progress";
+import { ReadingSizeControl } from "@/components/radio/reading-size";
+import { RelatedPosts } from "@/components/radio/related-posts";
 import { SoundscapeMixer } from "@/components/radio/soundscape-mixer";
 import { StoryReader } from "@/components/radio/story-reader";
 import { getFeaturedPosts, getPost } from "@/lib/api";
-import { categoryMoodLabel, formatDate, formatDurationLabel, musicLabel, voiceLabel } from "@/lib/format";
+import { categoryMoodLabel, formatDate, formatDurationLabel, musicLabel, readingTimeLabel, voiceLabel } from "@/lib/format";
 
 /** Số Radio mẫu luôn có trong seed – dùng khi API tắt lúc build */
 const FALLBACK_SLUG = "tram-dem-mua";
 
 export async function generateStaticParams() {
   const featured = await getFeaturedPosts();
-  return featured.length ? featured.map((p) => ({ slug: p.slug })) : [{ slug: FALLBACK_SLUG }];
+  return featured?.length ? featured.map((p) => ({ slug: p.slug })) : [{ slug: FALLBACK_SLUG }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/radio/[slug]">): Promise<Metadata> {
   const post = await getPost((await params).slug);
-  return post ? { title: post.title, description: post.summary ?? undefined } : { title: "Không tìm thấy" };
+  if (!post) return { title: "Không tìm thấy" };
+  return {
+    title: post.title,
+    description: post.summary ?? undefined,
+    openGraph: {
+      siteName: "Auralis",
+      locale: "vi_VN",
+      type: "article",
+      publishedTime: post.publishedAt ?? undefined,
+      authors: [post.author.displayName],
+    },
+  };
 }
 
 export default function RadioPage(props: PageProps<"/radio/[slug]">) {
@@ -45,11 +59,13 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
           { icon: Clock3, text: formatDurationLabel(post.duration) },
         ]
       : []),
+    ...(post.wordCount > 0 ? [{ icon: BookOpen, text: readingTimeLabel(post.wordCount) }] : []),
     { icon: CalendarDays, text: formatDate(post.publishedAt) },
   ];
 
   return (
     <article>
+      <ReadingProgress targetId="noi-dung" />
       <header className="relative overflow-hidden">
         <div className="absolute inset-0">
           <CoverArt slug={post.slug} mood={post.moodTag} coverUrl={post.coverUrl} title={post.title} eager />
@@ -89,7 +105,12 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="max-w-2xl">
           {post.summary && <p className="mb-8 font-serif text-xl leading-relaxed text-muted italic">{post.summary}</p>}
-          <StoryReader post={post} />
+          <div className="mb-4 flex justify-end">
+            <ReadingSizeControl />
+          </div>
+          <div id="noi-dung">
+            <StoryReader post={post} />
+          </div>
           {post.timestamps.length > 0 && (
             <p className="mt-8 text-sm text-muted">Mẹo: bấm vào một đoạn văn để nghe từ đoạn đó.</p>
           )}
@@ -98,6 +119,8 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
           <SoundscapeMixer />
         </div>
       </div>
+
+      <RelatedPosts post={post} />
     </article>
   );
 }

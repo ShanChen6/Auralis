@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryMoodLabel, formatDurationLabel, formatTime, musicLabel, voiceLabel } from "./format";
+import { categoryMoodLabel, formatDurationLabel, formatTime, musicLabel, readingTimeLabel, voiceLabel } from "./format";
 
 describe("format", () => {
   it("formatTime", () => {
@@ -13,6 +13,11 @@ describe("format", () => {
     expect(formatDurationLabel(20)).toBe("1 phút");
     expect(formatDurationLabel(150)).toBe("3 phút");
     expect(formatDurationLabel(null)).toBe("—");
+  });
+
+  it("readingTimeLabel tối thiểu 1 phút", () => {
+    expect(readingTimeLabel(40)).toBe("1 phút đọc");
+    expect(readingTimeLabel(1100)).toBe("5 phút đọc");
   });
 
   it("nhãn giọng đọc và nhạc nền", () => {

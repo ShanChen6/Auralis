@@ -1,11 +1,15 @@
+import Link from "next/link";
+import { MoodLinks } from "@/components/radio/mood-links";
 import { PostTile } from "@/components/radio/post-tile";
 import { RadioStage } from "@/components/radio/radio-stage";
 import { TopOfWeek } from "@/components/radio/top-week";
-import { getFeaturedPosts, getLatestPosts, getTopOfWeek } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { getFeaturedPosts, getPosts, getTopOfWeek } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export default async function HomePage() {
-  const [featured, latest, top] = await Promise.all([getFeaturedPosts(), getLatestPosts(), getTopOfWeek()]);
+  const [featured, posts, top] = await Promise.all([getFeaturedPosts(), getPosts(), getTopOfWeek()]);
+  const latest = posts?.items ?? [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -15,11 +19,19 @@ export default async function HomePage() {
           lòng dịu lại.
         </h1>
         <p className="max-w-md text-muted">
-          Những trang tản văn được kể lại bằng giọng đọc ấm áp, hòa cùng tiếng mưa và tiếng đàn.
+          Những trang tản văn cho lúc bạn muốn chậm lại, đọc cùng tiếng mưa, tiếng lửa hay tiếng sóng.
         </p>
       </div>
 
-      <RadioStage posts={featured} />
+      {featured?.length ? (
+        <RadioStage posts={featured} />
+      ) : (
+        <p className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted">
+          {featured ? "Hiện chưa có bài nổi bật." : "Trạm đang khởi động. Bạn chờ khoảng một phút rồi tải lại trang nhé."}
+        </p>
+      )}
+
+      <MoodLinks className="mt-6" />
 
       {latest.length > 0 && (
         <div className={cn("grid gap-14 pt-16 sm:pt-20", top.length > 0 && "lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12")}>
@@ -29,6 +41,11 @@ export default async function HomePage() {
               {latest.map((post) => (
                 <PostTile key={post.id} post={post} queue={latest} />
               ))}
+            </div>
+            <div className="mt-12 flex justify-center">
+              <Button asChild variant="outline" size="lg">
+                <Link href="/kham-pha">Xem tất cả bài viết</Link>
+              </Button>
             </div>
           </section>
           {top.length > 0 && (
