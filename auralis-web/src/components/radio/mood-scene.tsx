@@ -7,6 +7,7 @@ import { ROMANTIC_SCENES } from "./scenes/romantic";
 import { HOPEFUL_SCENES } from "./scenes/hopeful";
 import { LONELY_SCENES } from "./scenes/lonely";
 import { MOTIVATED_SCENES } from "./scenes/motivated";
+import { slugSeed } from "./scenes/pick";
 import { type Scene, createRand } from "./scenes/shared";
 
 const SCENES: Record<MoodTag, Scene[]> = {
@@ -20,15 +21,9 @@ const SCENES: Record<MoodTag, Scene[]> = {
   MOTIVATED: MOTIVATED_SCENES,
 };
 
-function hash(text: string): number {
-  let h = 0;
-  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return h;
-}
-
-/** Ảnh bìa vẽ sẵn: slug quyết định cảnh nào trong nhóm tâm trạng, nên mỗi bài luôn giữ nguyên một ảnh. */
+/** Cảnh vẽ bằng SVG, dùng thay khi ảnh trong public/scenes không tải được. */
 export function MoodScene({ slug, mood }: { slug: string; mood: MoodTag }) {
-  const seed = hash(slug);
+  const seed = slugSeed(slug);
   const scenes = SCENES[mood] ?? SCENES.CALM;
   const scene = scenes[seed % scenes.length];
   // Lệch nhẹ tông màu để hai bài trùng cảnh cũng không trông y hệt nhau

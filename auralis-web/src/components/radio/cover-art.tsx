@@ -1,20 +1,23 @@
 import type { MoodTag } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { MoodScene } from "./mood-scene";
+import { SceneCover } from "./scene-cover";
 
-/** Ảnh bìa của số Radio: dùng coverUrl nếu có, nếu không thì vẽ cảnh minh họa theo tâm trạng. */
+/** Ảnh bìa của số Radio: dùng coverUrl nếu có, nếu không thì dùng ảnh có sẵn theo tâm trạng. */
 export function CoverArt({
   slug,
   mood,
   coverUrl,
   title,
   className,
+  eager,
 }: {
   slug: string;
   mood: MoodTag;
   coverUrl?: string | null;
   title: string;
   className?: string;
+  /** Ảnh lớn đầu trang: tải ngay, không chờ cuộn tới */
+  eager?: boolean;
 }) {
   if (coverUrl) {
     return (
@@ -24,7 +27,7 @@ export function CoverArt({
   }
   return (
     <div role="img" aria-label={title} className={cn("size-full overflow-hidden", className)}>
-      <MoodScene slug={slug} mood={mood} />
+      <SceneCover key={slug} slug={slug} mood={mood} eager={eager} />
     </div>
   );
 }

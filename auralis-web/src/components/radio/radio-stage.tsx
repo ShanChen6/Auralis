@@ -49,7 +49,7 @@ export function RadioStage({ posts }: { posts: PostCard[] }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.7, ease: EASE }}
             >
-              <CoverArt slug={post.slug} mood={post.moodTag} coverUrl={post.coverUrl} title={post.title} />
+              <CoverArt slug={post.slug} mood={post.moodTag} coverUrl={post.coverUrl} title={post.title} eager />
             </motion.div>
           </AnimatePresence>
           <div className="scene-scrim pointer-events-none absolute inset-0" />

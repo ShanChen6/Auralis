@@ -52,7 +52,7 @@ async function RadioDetail({ params }: Pick<PageProps<"/radio/[slug]">, "params"
     <article>
       <header className="relative overflow-hidden">
         <div className="absolute inset-0">
-          <CoverArt slug={post.slug} mood={post.moodTag} coverUrl={post.coverUrl} title={post.title} />
+          <CoverArt slug={post.slug} mood={post.moodTag} coverUrl={post.coverUrl} title={post.title} eager />
         </div>
         <div className="scene-scrim absolute inset-0" />
         <div className="relative mx-auto flex min-h-[460px] max-w-6xl flex-col justify-between gap-16 px-4 pt-4 pb-8 text-white sm:min-h-[500px] sm:px-6 sm:pb-12">

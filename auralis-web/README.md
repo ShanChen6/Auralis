@@ -37,5 +37,5 @@ Biến môi trường:
 - **Đồng bộ chữ:** `findActiveParagraph` tìm đoạn đang đọc theo `timestamps` từ API (đã cộng intro 3s). Khi người dùng tự cuộn, trang ngừng tự cuộn trong 4s.
 - **Font:** Bricolage Grotesque (tiêu đề) + Be Vietnam Pro (giao diện) + Lora (nội dung) qua `next/font/google`, có subset `vietnamese`.
 - **shadcn/ui:** `components.json` đã cấu hình sẵn. Khi mạng cho phép, có thể chạy `pnpm dlx shadcn@latest add <component>` để thêm component.
-- **Ảnh bìa:** bài chưa có `coverUrl` sẽ dùng cảnh minh họa theo tâm trạng, vẽ bằng SVG (`CoverArt` + `MoodScene`, 3 cảnh mỗi tâm trạng trong `components/radio/scenes`).
+- **Ảnh bìa:** bài chưa có `coverUrl` sẽ dùng một trong 3 ảnh của tâm trạng đó trong `public/scenes` (`CoverArt` + `SceneCover`). Mỗi ảnh có hai cỡ: `calm-1.webp` (1248×832) và `calm-1-480.webp`. Ảnh không tải được thì hiện cảnh SVG tương ứng (`MoodScene`).
 - **API tắt lúc build:** trang vẫn build được và hiển thị trạng thái trống, rồi tự làm mới sau khoảng 1 phút khi API chạy lại.
