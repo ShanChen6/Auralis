@@ -31,10 +31,11 @@ function keep<T>(result: Result<T>, life: "hours" | "minutes"): T | null {
   return null;
 }
 
-export async function getFeaturedPosts(): Promise<PostCard[]> {
+/** Bài được biên tập viên chọn nổi bật; null khi không gọi được API */
+export async function getFeaturedPosts(): Promise<PostCard[] | null> {
   "use cache";
   cacheTag("posts", "featured");
-  return keep(await getJson<PostCard[]>("/posts/featured?limit=5"), "hours") ?? [];
+  return keep(await getJson<PostCard[]>("/posts/featured?limit=5"), "hours");
 }
 
 /** Trang đầu của danh sách bài, có thể lọc theo tâm trạng; null khi không gọi được API */

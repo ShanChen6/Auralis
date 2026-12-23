@@ -18,7 +18,7 @@ const FALLBACK_SLUG = "tram-dem-mua";
 
 export async function generateStaticParams() {
   const featured = await getFeaturedPosts();
-  return featured.length ? featured.map((p) => ({ slug: p.slug })) : [{ slug: FALLBACK_SLUG }];
+  return featured?.length ? featured.map((p) => ({ slug: p.slug })) : [{ slug: FALLBACK_SLUG }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/radio/[slug]">): Promise<Metadata> {

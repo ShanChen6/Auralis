@@ -5,13 +5,11 @@ import { RadioStage } from "@/components/radio/radio-stage";
 import { TopOfWeek } from "@/components/radio/top-week";
 import { Button } from "@/components/ui/button";
 import { getFeaturedPosts, getPosts, getTopOfWeek } from "@/lib/api";
-import { arrangeHome } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 export default async function HomePage() {
-  const [featured, posts, top] = await Promise.all([getFeaturedPosts(), getPosts({ limit: 17 }), getTopOfWeek()]);
-  const { stage, list } = arrangeHome(featured, posts?.items ?? []);
-  const latest = list.slice(0, 12);
+  const [featured, posts, top] = await Promise.all([getFeaturedPosts(), getPosts(), getTopOfWeek()]);
+  const latest = posts?.items ?? [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -25,7 +23,13 @@ export default async function HomePage() {
         </p>
       </div>
 
-      <RadioStage posts={stage} />
+      {featured?.length ? (
+        <RadioStage posts={featured} />
+      ) : (
+        <p className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted">
+          {featured ? "Hiện chưa có bài nổi bật." : "Trạm đang khởi động. Bạn chờ khoảng một phút rồi tải lại trang nhé."}
+        </p>
+      )}
 
       <MoodLinks className="mt-6" />
 

@@ -20,15 +20,6 @@ export function RadioStage({ posts }: { posts: PostCard[] }) {
   const [active, setActive] = useState(0);
   const count = posts.length;
 
-  if (count === 0) {
-    return (
-      <div className="rounded-2xl border border-border bg-surface px-6 py-16 text-center">
-        <p className="font-display text-2xl font-semibold text-foreground">Trạm chưa bắt được sóng</p>
-        <p className="mt-2 text-muted">Bạn chờ khoảng một phút rồi tải lại trang nhé.</p>
-      </div>
-    );
-  }
-
   const go = (delta: number) => setActive((a) => (a + delta + count) % count);
   const onPanEnd = (_: unknown, { offset }: PanInfo) => {
     if (Math.abs(offset.x) < 50 || Math.abs(offset.x) < Math.abs(offset.y)) return;
