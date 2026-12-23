@@ -37,8 +37,8 @@ export function LiveRoomList() {
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {rooms.map((room) => (
-        <Link key={room.id} href={`/phong-nghe/${room.slug}`} className="group glass flex gap-5 rounded-[28px] p-4 transition-colors hover:border-primary/30">
-          <div className="size-28 shrink-0 overflow-hidden rounded-3xl">
+        <Link key={room.id} href={`/phong-nghe/${room.slug}`} className="group panel flex gap-5 rounded-2xl p-4 transition-colors hover:border-primary/30">
+          <div className="size-28 shrink-0 overflow-hidden rounded-2xl">
             {room.track ? (
               <CoverArt slug={room.track.slug} mood={room.track.moodTag} coverUrl={room.track.coverUrl} title={room.track.title} className="transition-transform duration-700 group-hover:scale-105" />
             ) : (
@@ -49,13 +49,13 @@ export function LiveRoomList() {
           </div>
           <div className="min-w-0 py-1">
             {room.status === "LIVE" ? (
-              <span className="flex items-center gap-1.5 text-xs font-medium tracking-widest text-rose-300 uppercase">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-live">
                 <Radio className="size-3.5" /> Trực tiếp
               </span>
             ) : (
-              <span className="text-xs tracking-widest text-secondary uppercase">Sắp lên sóng</span>
+              <span className="text-xs font-medium text-secondary">Sắp lên sóng</span>
             )}
-            <h2 className="mt-1 font-serif text-xl text-foreground">{room.name}</h2>
+            <h2 className="mt-1 font-display font-semibold text-xl text-foreground">{room.name}</h2>
             <p className="mt-1 line-clamp-2 text-sm text-muted">
               {room.track ? `Đang phát: ${room.track.title}` : room.description}
             </p>

@@ -35,7 +35,7 @@ export function Field({
         {label}
       </label>
       {children}
-      {error ? <p className="text-xs text-red-400">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {error ? <p className="text-xs text-danger">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -46,8 +46,8 @@ export function Alert({ tone = "error", children }: { tone?: "error" | "success"
       role={tone === "error" ? "alert" : "status"}
       className={cn(
         "rounded-2xl border px-4 py-3 text-sm",
-        tone === "error" && "border-red-400/30 bg-red-400/10 text-red-300",
-        tone === "success" && "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+        tone === "error" && "border-danger/30 bg-danger/10 text-danger",
+        tone === "success" && "border-success/30 bg-success/10 text-success",
         tone === "info" && "border-secondary/30 bg-secondary/10 text-secondary",
       )}
     >

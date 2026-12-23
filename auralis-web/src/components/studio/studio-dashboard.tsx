@@ -74,7 +74,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
 
       <section>
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-serif text-2xl text-foreground">Bài viết của tôi</h2>
+          <h2 className="font-display font-semibold text-2xl text-foreground">Bài viết của tôi</h2>
           <Button asChild>
             <Link href="/studio/viet-bai">
               <PenLine className="size-4" />
@@ -88,7 +88,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
             <Loader2 className="size-5 animate-spin" />
           </div>
         ) : posts.length === 0 ? (
-          <p className="mt-6 rounded-3xl border border-dashed border-border p-10 text-center text-muted">
+          <p className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center text-muted">
             Bạn chưa có bài viết nào. Hãy bắt đầu câu chuyện đầu tiên nhé.
           </p>
         ) : (
@@ -96,7 +96,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
             {posts.map((post) => {
               const status = POST_STATUS[post.status];
               return (
-                <li key={post.id} className="glass flex flex-col gap-4 rounded-3xl p-4 sm:flex-row sm:items-center">
+                <li key={post.id} className="panel flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center">
                   <div className="size-16 shrink-0 overflow-hidden rounded-2xl">
                     <CoverArt slug={post.slug} mood={post.moodTag} title={post.title} />
                   </div>
@@ -108,9 +108,9 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
                         {MOODS[post.moodTag]?.label} · {formatDate(post.createdAt)}
                       </span>
                     </div>
-                    <p className="mt-1.5 truncate font-serif text-lg text-foreground">{post.title}</p>
+                    <p className="mt-1.5 truncate font-display font-semibold text-lg text-foreground">{post.title}</p>
                     {post.status === "REJECTED" && post.rejectReason && (
-                      <p className="mt-1 text-sm text-red-300">Lý do: {post.rejectReason}</p>
+                      <p className="mt-1 text-sm text-danger">Lý do: {post.rejectReason}</p>
                     )}
                   </div>
                   <div className="flex gap-2">
@@ -121,7 +121,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
                       </Button>
                     )}
                     {post.status === "PUBLISHED" && (
-                      <Button asChild size="sm" variant="glass">
+                      <Button asChild size="sm" variant="soft">
                         <Link href={`/radio/${post.slug}`}>
                           Xem bài
                           <ExternalLink className="size-3.5" />
@@ -138,7 +138,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
 
       {narrations.length > 0 && (
         <section>
-          <h2 className="font-serif text-2xl text-foreground">Lồng tiếng của tôi</h2>
+          <h2 className="font-display font-semibold text-2xl text-foreground">Lồng tiếng của tôi</h2>
           <ul className="mt-4 space-y-2">
             {narrations.map((n) => (
               <li key={n.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-border px-4 py-3">
@@ -148,7 +148,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
               </li>
             ))}
           </ul>
-          <Link href="/long-tieng" className="mt-3 inline-block text-sm text-primary hover:underline">
+          <Link href="/long-tieng" className="mt-1 inline-flex min-h-11 items-center text-sm text-primary hover:underline">
             Tới trang lồng tiếng cộng đồng →
           </Link>
         </section>

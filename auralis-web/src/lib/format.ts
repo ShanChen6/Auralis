@@ -8,16 +8,16 @@ export type MoodTag =
   | "LONELY"
   | "MOTIVATED";
 
-/** Nhãn tiếng Việt + sắc độ (hue) dùng cho ảnh bìa sinh tự động */
-export const MOODS: Record<MoodTag, { label: string; hue: number; accent: number }> = {
-  CALM: { label: "Bình yên", hue: 222, accent: 38 },
-  HEALING: { label: "Chữa lành", hue: 160, accent: 45 },
-  NOSTALGIC: { label: "Hoài niệm", hue: 28, accent: 265 },
-  MELANCHOLY: { label: "Man mác", hue: 235, accent: 260 },
-  ROMANTIC: { label: "Lãng mạn", hue: 330, accent: 38 },
-  HOPEFUL: { label: "Hy vọng", hue: 42, accent: 200 },
-  LONELY: { label: "Cô đơn", hue: 250, accent: 220 },
-  MOTIVATED: { label: "Tiếp lửa", hue: 15, accent: 45 },
+/** Nhãn tiếng Việt; ảnh bìa tương ứng nằm ở public/scenes */
+export const MOODS: Record<MoodTag, { label: string }> = {
+  CALM: { label: "Bình yên" },
+  HEALING: { label: "Chữa lành" },
+  NOSTALGIC: { label: "Hoài niệm" },
+  MELANCHOLY: { label: "Man mác" },
+  ROMANTIC: { label: "Lãng mạn" },
+  HOPEFUL: { label: "Hy vọng" },
+  LONELY: { label: "Cô đơn" },
+  MOTIVATED: { label: "Tiếp lửa" },
 };
 
 export const MUSIC_LABELS: Record<string, string> = {

@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 const tones = {
   amber: "bg-primary/15 text-primary border-primary/25",
   lavender: "bg-secondary/15 text-secondary border-secondary/25",
-  green: "bg-emerald-400/10 text-emerald-300 border-emerald-400/25",
-  red: "bg-red-400/10 text-red-300 border-red-400/25",
+  green: "bg-success/10 text-success border-success/25",
+  red: "bg-danger/10 text-danger border-danger/25",
   muted: "bg-foreground/5 text-muted border-border",
 };
 

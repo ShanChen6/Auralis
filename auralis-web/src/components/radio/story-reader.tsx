@@ -72,10 +72,10 @@ export function StoryReader({ post }: { post: PostDetail }) {
             aria-current={isActive ? "true" : undefined}
             aria-label={canSync ? `Nghe từ đoạn ${i + 1}` : undefined}
             className={cn(
-              "relative -mx-4 rounded-2xl px-4 py-3 font-serif text-lg leading-[1.9] whitespace-pre-line transition-all duration-700 ease-calm sm:text-xl",
+              "relative -mx-4 rounded-xl px-4 py-3 font-serif text-lg leading-[1.9] whitespace-pre-line transition-all duration-700 ease-calm sm:text-xl",
               canSync && "cursor-pointer",
-              focusMode && !isActive && "opacity-40 blur-[0.3px] hover:opacity-70",
-              isActive && "bg-highlight text-foreground shadow-[inset_3px_0_0] shadow-primary",
+              focusMode && !isActive && "opacity-60 hover:opacity-100",
+              isActive && "bg-highlight text-foreground",
               !isActive && "text-foreground/90",
             )}
           >

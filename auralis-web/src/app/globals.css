@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
- * Auralis Design System – Minimalism + Calm UI + Liquid Glass
- * Dark (mặc định): Midnight Indigo · Light: Warm Paper
+ * Auralis Design System
+ * Tối (mặc định): đêm khuya xanh rêu · Sáng: sương sớm
+ * Nền và khung giữ phẳng, màu sắc đến từ cảnh minh họa của từng số Radio.
  * ------------------------------------------------------------------------- */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -10,34 +11,40 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #0b0f19; /* Midnight Indigo */
-  --surface: #131a2a; /* Deep Slate */
-  --surface-strong: #1a2338;
-  --foreground: #f8fafc; /* Warm Ivory */
-  --muted: #94a3b8; /* Cool Gray */
-  --primary: #f59e0b; /* Warm Amber */
-  --primary-foreground: #1a1205;
-  --secondary: #a78bfa; /* Soft Lavender */
-  --border: rgb(248 250 252 / 0.08);
-  --glass: rgb(19 26 42 / 0.72);
-  --glow: rgb(245 158 11 / 0.35);
-  --highlight: rgb(245 158 11 / 0.1);
+  --background: #0f1a1c;
+  --surface: #172528;
+  --surface-strong: #213438;
+  --foreground: #f1f3ee;
+  --muted: #9fb2b1;
+  --accent: #f5a524; /* Hổ phách theo logo: nền nút chính */
+  --accent-foreground: #1c1300;
+  --primary: #f5a524; /* Chữ nhấn, viền, thanh trượt */
+  --primary-foreground: #1c1300;
+  --secondary: #8cc7bd;
+  --success: #86d3a4;
+  --danger: #ff9d8f;
+  --live: #ff8f8a;
+  --border: rgb(241 243 238 / 0.13);
+  --highlight: rgb(245 165 36 / 0.13);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --background: #faf8f5; /* Warm Paper */
+  --background: #eef3f2;
   --surface: #ffffff;
-  --surface-strong: #f1ede6;
-  --foreground: #1c1917;
-  --muted: #6b6359;
-  --primary: #d97706;
+  --surface-strong: #dde7e5;
+  --foreground: #13211f;
+  --muted: #4f6260;
+  --accent: #f5a524;
+  --accent-foreground: #1c1300;
+  --primary: #994404;
   --primary-foreground: #ffffff;
-  --secondary: #7c3aed;
-  --border: rgb(28 25 23 / 0.1);
-  --glass: rgb(255 255 255 / 0.7);
-  --glow: rgb(217 119 6 / 0.28);
-  --highlight: rgb(217 119 6 / 0.1);
+  --secondary: #1b6a60;
+  --success: #17683a;
+  --danger: #b3261e;
+  --live: #b8232f;
+  --border: rgb(19 33 31 / 0.15);
+  --highlight: rgb(217 119 6 / 0.14);
 }
 
 @theme inline {
@@ -48,13 +55,17 @@
   --color-muted: var(--muted);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-secondary: var(--secondary);
   --color-border: var(--border);
-  --color-glass: var(--glass);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-live: var(--live);
   --color-highlight: var(--highlight);
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-be-vietnam-pro), ui-sans-serif, sans-serif;
   --font-serif: var(--font-lora), ui-serif, Georgia, serif;
-  --shadow-glow: 0 0 60px -12px var(--glow);
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -78,19 +89,34 @@
   }
 }
 
-@utility glass {
-  background: var(--glass);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
+/* Khung nội dung */
+@utility panel {
+  background: var(--surface);
   border: 1px solid var(--border);
 }
 
-/* Nền không gian: quầng sáng hổ phách + oải hương rất nhẹ */
-@utility bg-aurora {
+/* Lớp tối để chữ trắng luôn đọc được trên cảnh minh họa hoặc ảnh bìa */
+@utility scene-scrim {
+  background: linear-gradient(to top, rgb(6 14 18 / 0.9), rgb(6 14 18 / 0.7) 55%, rgb(6 14 18 / 0.58) 74%, transparent);
+  /* Màn hình rộng: chữ chỉ nằm bên trái, để tranh bên phải sáng rõ */
+  @media (width >= 64rem) {
+    background:
+      linear-gradient(to right, rgb(6 14 18 / 0.86), rgb(6 14 18 / 0.72) 55%, transparent 86%),
+      linear-gradient(to top, rgb(6 14 18 / 0.4), transparent 45%);
+  }
+  @media (width >= 80rem) {
+    background:
+      linear-gradient(to right, rgb(6 14 18 / 0.86), rgb(6 14 18 / 0.74) 44%, transparent 74%),
+      linear-gradient(to top, rgb(6 14 18 / 0.4), transparent 45%);
+  }
+}
+
+/* Vạch chia của thanh dò sóng */
+@utility tuner-ticks {
   background:
-    radial-gradient(60rem 40rem at 15% -10%, rgb(167 139 250 / 0.12), transparent 60%),
-    radial-gradient(50rem 35rem at 90% 10%, rgb(245 158 11 / 0.08), transparent 60%),
-    var(--background);
+    repeating-linear-gradient(to right, var(--muted) 0 1px, transparent 1px 10%) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(to right, var(--muted) 0 1px, transparent 1px 2%) 0 0 / 100% 45% no-repeat;
+  opacity: 0.55;
 }
 
 @media (prefers-reduced-motion: reduce) {

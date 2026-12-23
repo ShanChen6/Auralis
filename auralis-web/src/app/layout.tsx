@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Lora } from "next/font/google";
+import { Be_Vietnam_Pro, Bricolage_Grotesque, Lora } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { themeScript } from "@/components/layout/theme-toggle";
 import { AudioEngine } from "@/components/player/audio-engine";
@@ -10,6 +10,12 @@ const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
   subsets: ["latin", "vietnamese"],
   weight: ["300", "400", "500", "600"],
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin", "vietnamese"],
   display: "swap",
 });
 
@@ -27,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0f19",
+  themeColor: "#0f1a1c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,12 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${beVietnamPro.variable} ${lora.variable} h-full`}
+      className={`${beVietnamPro.variable} ${bricolage.variable} ${lora.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="bg-aurora flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col">
         <SiteHeader />
         <main className="flex-1 overflow-x-clip pb-32">{children}</main>
         <AudioEngine />
