@@ -2,32 +2,13 @@
 
 /* ---------------------------------------------------------------------------
  * Auralis Design System
- * Tối (mặc định): đêm khuya xanh rêu · Sáng: sương sớm
+ * Sáng (mặc định): sương sớm · Tối: đêm khuya xanh rêu
  * Nền và khung giữ phẳng, màu sắc đến từ cảnh minh họa của từng số Radio.
  * ------------------------------------------------------------------------- */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0f1a1c;
-  --surface: #172528;
-  --surface-strong: #213438;
-  --foreground: #f1f3ee;
-  --muted: #9fb2b1;
-  --accent: #f5a524; /* Hổ phách theo logo: nền nút chính */
-  --accent-foreground: #1c1300;
-  --primary: #f5a524; /* Chữ nhấn, viền, thanh trượt */
-  --primary-foreground: #1c1300;
-  --secondary: #8cc7bd;
-  --success: #86d3a4;
-  --danger: #ff9d8f;
-  --live: #ff8f8a;
-  --border: rgb(241 243 238 / 0.13);
-  --highlight: rgb(245 165 36 / 0.13);
-}
-
 [data-theme="light"] {
   color-scheme: light;
   --background: #eef3f2;
@@ -45,6 +26,25 @@
   --live: #b8232f;
   --border: rgb(19 33 31 / 0.15);
   --highlight: rgb(217 119 6 / 0.14);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1a1c;
+  --surface: #172528;
+  --surface-strong: #213438;
+  --foreground: #f1f3ee;
+  --muted: #9fb2b1;
+  --accent: #f5a524; /* Hổ phách theo logo: nền nút chính */
+  --accent-foreground: #1c1300;
+  --primary: #f5a524; /* Chữ nhấn, viền, thanh trượt */
+  --primary-foreground: #1c1300;
+  --secondary: #8cc7bd;
+  --success: #86d3a4;
+  --danger: #ff9d8f;
+  --live: #ff8f8a;
+  --border: rgb(241 243 238 / 0.13);
+  --highlight: rgb(245 165 36 / 0.13);
 }
 
 @theme inline {

@@ -41,6 +41,9 @@ export const NARRATION_STATUS: Record<NarrationStatus, { label: string; tone: "a
   WITHDRAWN: { label: "Đã rút", tone: "muted" },
 };
 
+/** Công tắc tạo Radio AI. Đang tạm khóa; bật lại bằng NEXT_PUBLIC_AI_AUDIO=on rồi deploy lại web */
+export const AI_AUDIO_ENABLED = process.env.NEXT_PUBLIC_AI_AUDIO === "on";
+
 export const AI_VOICES = [
   { id: "female_warm", label: "Nữ trầm ấm", detail: "Hoài My · edge-tts" },
   { id: "male_deep", label: "Nam sâu lắng", detail: "Nam Minh · edge-tts" },

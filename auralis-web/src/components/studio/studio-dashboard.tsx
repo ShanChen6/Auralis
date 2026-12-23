@@ -10,7 +10,7 @@ import { Alert } from "@/components/ui/input";
 import { api } from "@/lib/client-api";
 import { isModerator, useSession } from "@/store/session";
 import { MOODS, formatDate, formatTime } from "@/lib/format";
-import { NARRATION_STATUS, type NarrationStatus, POST_STATUS, type StudioPost } from "@/lib/studio";
+import { AI_AUDIO_ENABLED, NARRATION_STATUS, type NarrationStatus, POST_STATUS, type StudioPost } from "@/lib/studio";
 
 interface MyNarration {
   id: string;
@@ -67,7 +67,8 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
     <div className="space-y-10">
       {justSubmitted && (
         <Alert tone="success">
-          Đã gửi bài! Ban biên tập sẽ duyệt và tạo giọng đọc cho bài của bạn. Trạng thái được cập nhật ngay tại đây.
+          Đã gửi bài! Ban biên tập sẽ duyệt{AI_AUDIO_ENABLED && " và tạo giọng đọc cho"} bài của bạn. Trạng thái được cập nhật
+          ngay tại đây.
         </Alert>
       )}
       {error && <Alert>{error}</Alert>}
@@ -114,7 +115,7 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    {post.audioStatus === "FAILED" && staff && (
+                    {AI_AUDIO_ENABLED && post.audioStatus === "FAILED" && staff && (
                       <Button size="sm" variant="outline" onClick={() => void retry(post.id)}>
                         <RotateCw className="size-3.5" />
                         Tạo lại Radio
@@ -158,6 +159,8 @@ export function StudioDashboard({ justSubmitted }: { justSubmitted: boolean }) {
 }
 
 function AudioBadge({ post }: { post: StudioPost }) {
+  // Đang khóa Radio AI: bài chưa có audio (kể cả lần tạo trước bị lỗi) là bài chữ bình thường
+  if (!AI_AUDIO_ENABLED && !post.audioUrl && post.audioStatus !== "PROCESSING") return <Badge>Bài đọc</Badge>;
   switch (post.audioStatus) {
     case "PROCESSING":
       return (

@@ -30,19 +30,27 @@ const audioSchema = z.discriminatedUnion('mode', [
 ]);
 export type AudioInput = z.infer<typeof audioSchema>;
 
+export const titleSchema = z
+  .string()
+  .trim()
+  .min(3, 'Tiêu đề tối thiểu 3 ký tự')
+  .max(200);
+
+export const contentSchema = z
+  .string()
+  .trim()
+  .min(20, 'Nội dung quá ngắn')
+  .max(60_000)
+  .refine((v) => v.split(/\s+/).filter(Boolean).length <= MAX_SCRIPT_WORDS, {
+    message: `Nội dung tối đa ${MAX_SCRIPT_WORDS} từ`,
+  });
+
 export const createPostSchema = z.object({
-  title: z.string().trim().min(3, 'Tiêu đề tối thiểu 3 ký tự').max(200),
+  title: titleSchema,
   summary: z.string().trim().max(500).optional(),
   moodTag: z.enum(MoodTag),
   categorySlug: z.string().max(120).optional(),
-  content: z
-    .string()
-    .trim()
-    .min(20, 'Nội dung quá ngắn')
-    .max(60_000)
-    .refine((v) => v.split(/\s+/).filter(Boolean).length <= MAX_SCRIPT_WORDS, {
-      message: `Nội dung tối đa ${MAX_SCRIPT_WORDS} từ`,
-    }),
+  content: contentSchema,
   /** Người dùng thường bỏ trống (= chỉ đăng chữ); chỉ ban biên tập được gửi audio */
   audio: audioSchema.default({ mode: 'none' }),
 });

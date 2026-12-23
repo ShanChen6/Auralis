@@ -23,6 +23,7 @@ function setup() {
         .mockResolvedValue({ slug: 'bai-viet', status: 'PUBLISHED' }),
       count: vi.fn(),
     },
+    category: { findUnique: vi.fn() },
     narrationClaim: { findUnique: vi.fn(), update: vi.fn(), count: vi.fn() },
     $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
@@ -103,6 +104,68 @@ describe('ModerationService – bài viết', () => {
       rejectReason: 'Nội dung chưa phù hợp',
     });
     expect(events.postsChanged).not.toHaveBeenCalled();
+  });
+
+  it('sửa bài: cập nhật số từ, chuyên mục, mốc thời gian và làm mới trang đã đăng', async () => {
+    const { prisma, events, service } = setup();
+    prisma.post.findUnique.mockResolvedValue({
+      id: 'p1',
+      status: 'PUBLISHED',
+      audioUrl: 'https://cdn/a.mp3',
+      duration: 60,
+    });
+    prisma.category.findUnique.mockResolvedValue({ id: 'c1' });
+    await service.updatePost('p1', {
+      title: 'Tiêu đề mới',
+      summary: '',
+      categorySlug: 'tan-van',
+      content: 'Đoạn một đây.\n\nĐoạn hai đây.',
+    });
+    const data = prisma.post.update.mock.calls[0][0].data;
+    expect(data).toMatchObject({
+      title: 'Tiêu đề mới',
+      summary: null,
+      category: { connect: { slug: 'tan-van' } },
+      content: { update: { wordCount: 6 } },
+    });
+    expect(data.slug).toBeUndefined();
+    expect(data.content.update.timestamps).toHaveLength(2);
+    expect(events.postsChanged).toHaveBeenCalledWith(['bai-viet']);
+  });
+
+  it('sửa bài: chuyên mục lạ bị từ chối; chỉ đổi tâm trạng thì không đụng nội dung', async () => {
+    const { prisma, service } = setup();
+    prisma.post.findUnique.mockResolvedValue({ id: 'p1', status: 'PENDING' });
+    prisma.category.findUnique.mockResolvedValue(null);
+    await expect(
+      service.updatePost('p1', { categorySlug: 'khong-co' }),
+    ).rejects.toThrow('Chuyên mục không tồn tại');
+    await service.updatePost('p1', { moodTag: 'CALM' });
+    expect(prisma.post.update.mock.calls[0][0].data).toEqual({
+      moodTag: 'CALM',
+    });
+  });
+
+  it('gỡ bài: PUBLISHED → PENDING và làm mới trang; bài chưa đăng thì báo lỗi', async () => {
+    const { prisma, events, service } = setup();
+    prisma.post.findUnique.mockResolvedValueOnce({
+      id: 'p1',
+      status: 'PUBLISHED',
+    });
+    await service.unpublishPost('p1');
+    expect(prisma.post.update.mock.calls[0][0].data).toEqual({
+      status: 'PENDING',
+      publishedAt: null,
+      isFeatured: false,
+    });
+    expect(events.postsChanged).toHaveBeenCalledWith(['bai-viet']);
+    prisma.post.findUnique.mockResolvedValueOnce({
+      id: 'p1',
+      status: 'PENDING',
+    });
+    await expect(service.unpublishPost('p1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 });
 

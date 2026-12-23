@@ -58,11 +58,12 @@ Vai trò: `LISTENER`, `AUTHOR` (mặc định khi đăng ký), `EDITOR`, `ADMIN`
 
 | Method | Đường dẫn | Mô tả |
 | --- | --- | --- |
-| GET | `/admin/stats` | `{ pendingPosts, submittedNarrations }` |
+| GET | `/admin/stats` | `{ pendingPosts, submittedNarrations, publishedPosts, rejectedPosts }` |
 | GET | `/admin/posts?status=PENDING` | Danh sách theo trạng thái |
 | PATCH | `/admin/posts/:id/approve` | `{ moodTag?, isFeatured? }`, chuyển `PENDING → PUBLISHED` |
 | PATCH | `/admin/posts/:id/reject` | `{ reason }`, chuyển sang `REJECTED`; tác giả thấy lý do trong Studio |
-| PATCH | `/admin/posts/:id` | `{ moodTag?, isFeatured? }` |
+| PATCH | `/admin/posts/:id` | `{ title?, summary?, categorySlug?, content?, moodTag?, isFeatured? }`; slug giữ nguyên |
+| PATCH | `/admin/posts/:id/unpublish` | Gỡ bài, chuyển `PUBLISHED → PENDING` |
 | POST | `/admin/posts/:id/audio` | Tạo hoặc thay giọng đọc: `{ mode: "ai", voice, music }` hoặc `{ mode: "upload", audioUrl, duration }` |
 | GET | `/admin/narrations?status=SUBMITTED` | Bản lồng tiếng chờ duyệt |
 | PATCH | `/admin/narrations/:id/approve` | Gắn audio và CTV vào bài; các bản khác của bài đó bị từ chối |

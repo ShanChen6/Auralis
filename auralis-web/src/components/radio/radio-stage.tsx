@@ -63,11 +63,13 @@ export function RadioStage({ posts }: { posts: PostCard[] }) {
 
 function Episode({ post, queue }: { post: PostCard; queue: PostCard[] }) {
   const isAi = post.voiceName?.endsWith("Neural") ?? false;
-  const details = [
-    post.narrator ? `Giọng đọc ${post.narrator.displayName}` : voiceLabel(post.voiceName, isAi),
-    musicLabel(post.backgroundMusic),
-    formatDurationLabel(post.duration),
-  ];
+  const details = post.audioUrl
+    ? [
+        post.narrator ? `Giọng đọc ${post.narrator.displayName}` : voiceLabel(post.voiceName, isAi),
+        musicLabel(post.backgroundMusic),
+        formatDurationLabel(post.duration),
+      ]
+    : ["Bài đọc"];
   return (
     <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-10" aria-live="polite">
       <motion.div
@@ -82,8 +84,8 @@ function Episode({ post, queue }: { post: PostCard; queue: PostCard[] }) {
         {post.summary && <p className="mt-3 line-clamp-3 font-serif text-lg leading-relaxed text-white/90">{post.summary}</p>}
         <p className="mt-3 text-sm text-white/80">{details.join(" · ")}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <PlayPostButton post={post} queue={queue} label="Nghe số này" size="lg" variant="onScene" />
-          <Button asChild size="lg" variant="onSceneOutline">
+          {post.audioUrl && <PlayPostButton post={post} queue={queue} label="Nghe số này" size="lg" variant="onScene" />}
+          <Button asChild size="lg" variant={post.audioUrl ? "onSceneOutline" : "onScene"}>
             <Link href={`/radio/${post.slug}`}>
               <BookOpen className="size-4" />
               Đọc bài

@@ -33,14 +33,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1a1c",
+  themeColor: "#eef3f2",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${beVietnamPro.variable} ${bricolage.variable} ${lora.variable} h-full`}
     >
