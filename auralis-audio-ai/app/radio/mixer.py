@@ -1,6 +1,7 @@
 """Lõi hậu kỳ: Intro nhạc lớn → Auto-ducking khi có giọng → Outro tăng nhạc + fade out."""
 
 import io
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -10,6 +11,8 @@ from app.tts.synthesizer import ParagraphTiming
 
 SAMPLE_RATE = 44_100
 FRAME_MS = 10
+#: Trộn theo khối 10 giây để bộ nhớ không tăng vọt với số Radio dài (gói 512 MB)
+BLOCK_FRAMES = 1000
 
 
 @dataclass(frozen=True)
@@ -68,16 +71,14 @@ class RadioMix:
 
 
 def to_array(segment: AudioSegment) -> np.ndarray:
-    samples = np.array(segment.get_array_of_samples(), dtype=np.float64)
+    samples = np.array(segment.get_array_of_samples(), dtype=np.float32)
     samples = samples.reshape(-1, segment.channels)
-    return samples / float(1 << (8 * segment.sample_width - 1))
+    samples /= float(1 << (8 * segment.sample_width - 1))
+    return samples
 
 
-def from_array(samples: np.ndarray, frame_rate: int = SAMPLE_RATE) -> AudioSegment:
-    pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype(np.int16)
-    return AudioSegment(
-        pcm.tobytes(), frame_rate=frame_rate, sample_width=2, channels=samples.shape[1]
-    )
+def to_pcm(samples: np.ndarray) -> np.ndarray:
+    return (np.clip(samples, -1.0, 1.0) * 32767).astype(np.int16)
 
 
 def db_to_gain(db: float | np.ndarray) -> float | np.ndarray:
@@ -85,19 +86,53 @@ def db_to_gain(db: float | np.ndarray) -> float | np.ndarray:
 
 
 def frame_db(mono: np.ndarray, frame: int) -> np.ndarray:
-    count = int(np.ceil(len(mono) / frame))
-    padded = np.zeros(count * frame)
-    padded[: len(mono)] = mono
-    rms = np.sqrt(np.mean(padded.reshape(count, frame) ** 2, axis=1))
-    return 20 * np.log10(np.maximum(rms, 1e-9))
+    count = len(mono) // frame
+    whole = mono[: count * frame].reshape(count, frame)
+    power = np.einsum("ij,ij->i", whole, whole, dtype=np.float64)
+    rest = mono[count * frame :].astype(np.float64)
+    if len(rest):
+        power = np.append(power, np.dot(rest, rest))
+    return 20 * np.log10(np.maximum(np.sqrt(power / frame), 1e-9))
 
 
-def active_rms_db(mono: np.ndarray, frame: int, threshold_db: float) -> float:
-    levels = frame_db(mono, frame)
+def active_level_db(levels: np.ndarray, threshold_db: float) -> float:
     active = levels[levels > threshold_db]
     if active.size == 0:
         return float(levels.max())
     return float(20 * np.log10(np.sqrt(np.mean(db_to_gain(active) ** 2))))
+
+
+def active_rms_db(mono: np.ndarray, frame: int, threshold_db: float) -> float:
+    return active_level_db(frame_db(mono, frame), threshold_db)
+
+
+class MusicBed:
+    """Nhạc nền lặp vô hạn, đọc theo từng khối thay vì trải cả bài ra bộ nhớ."""
+
+    def __init__(self, samples: np.ndarray, total_n: int, crossfade_n: int) -> None:
+        if len(samples) >= total_n:
+            self._first = self._cycle = samples[:total_n]
+            return
+        crossfade_n = min(crossfade_n, len(samples) // 4)
+        fade_in = np.linspace(0, 1, crossfade_n)[:, None]
+        # Nối vòng lặp với crossfade (cân bằng năng lượng) để không nghe thấy chỗ nối
+        head = samples[:crossfade_n] * np.sqrt(fade_in)
+        tail = samples[len(samples) - crossfade_n :] * np.sqrt(1 - fade_in)
+        body = samples[: len(samples) - crossfade_n]
+        self._first = body
+        self._cycle = np.concatenate([(tail + head).astype(np.float32), body[crossfade_n:]])
+
+    def read(self, start: int, stop: int) -> np.ndarray:
+        parts = []
+        while start < stop:
+            if start < len(self._first):
+                source, at = self._first, start
+            else:
+                source, at = self._cycle, (start - len(self._first)) % len(self._cycle)
+            part = source[at : at + stop - start]
+            parts.append(part)
+            start += len(part)
+        return np.concatenate(parts)
 
 
 class RadioMixer:
@@ -115,28 +150,49 @@ class RadioMixer:
         cfg = self.config
         frame = SAMPLE_RATE * FRAME_MS // 1000
         voice_mono = to_array(voice.set_frame_rate(SAMPLE_RATE).set_channels(1))[:, 0]
-        voice_mono = self._normalize(voice_mono, frame, cfg.voice_rms_db)
+        voice_mono *= np.float32(self._normalize_gain(voice_mono, frame, cfg.voice_rms_db))
 
         intro = cfg.intro_ms if music is not None else 0
         outro = cfg.outro_ms if music is not None else 0
         intro_n = intro * SAMPLE_RATE // 1000
         outro_n = outro * SAMPLE_RATE // 1000
         total_n = intro_n + len(voice_mono) + outro_n
-
-        output = np.zeros((total_n, 2))
-        output[intro_n : intro_n + len(voice_mono)] += voice_mono[:, None]
+        block = BLOCK_FRAMES * frame
+        blocks = [(start, min(start + block, total_n)) for start in range(0, total_n, block)]
 
         frames = int(np.ceil(total_n / frame))
         gain_db = np.full(frames, -np.inf)
+        bed: MusicBed | None = None
+        bed_gain = 1.0
         if music is not None:
-            bed = self._prepare_music(music, total_n, frame)
+            samples = to_array(music.set_frame_rate(SAMPLE_RATE).set_channels(2))
+            bed = MusicBed(samples, total_n, cfg.loop_crossfade_ms * SAMPLE_RATE // 1000)
+            # Chuẩn hóa nhạc về cùng mức RMS với giọng, để -6dB / -18dB là "so với giọng đọc"
+            levels = [frame_db(bed.read(a, b).mean(axis=1), frame) for a, b in blocks]
+            bed_gain = db_to_gain(cfg.voice_rms_db - active_level_db(np.concatenate(levels), -70.0))
             gain_db = self._ducking_envelope(voice_mono, intro_n, total_n, frame)
-            sample_gain = db_to_gain(
-                np.interp(np.arange(total_n) / frame, np.arange(frames), gain_db)
-            )
-            output += bed * (sample_gain * self._fades(total_n))[:, None]
 
-        output = self._limit(output, cfg.peak_dbfs)
+        def render() -> Iterator[tuple[int, np.ndarray]]:
+            for start, stop in blocks:
+                output = np.zeros((stop - start, 2))
+                a, b = max(start, intro_n), min(stop, intro_n + len(voice_mono))
+                if a < b:
+                    output[a - start : b - start] += voice_mono[a - intro_n : b - intro_n, None]
+                if bed is not None:
+                    at = np.arange(start, stop)
+                    gain = db_to_gain(np.interp(at / frame, np.arange(frames), gain_db))
+                    gain = gain * self._fades(at, total_n) * bed_gain
+                    output += bed.read(start, stop) * gain[:, None]
+                yield start, output
+
+        # Lượt 1 tìm đỉnh toàn bài, lượt 2 ghi thẳng ra PCM 16-bit
+        peak = max((float(np.abs(output).max()) for _, output in render()), default=0.0)
+        ceiling = float(db_to_gain(cfg.peak_dbfs))
+        scale = ceiling / peak if peak > ceiling else 1.0
+        pcm = np.empty((total_n, 2), dtype=np.int16)
+        for start, output in render():
+            pcm[start : start + len(output)] = to_pcm(output * scale)
+        audio = AudioSegment(pcm.tobytes(), frame_rate=SAMPLE_RATE, sample_width=2, channels=2)
         offset_s = intro / 1000
         timestamps = [
             Timestamp(
@@ -146,35 +202,13 @@ class RadioMixer:
             )
             for p in paragraphs
         ]
-        return RadioMix(from_array(output), timestamps, music_id, gain_db)
+        return RadioMix(audio, timestamps, music_id, gain_db)
 
     # --- các bước xử lý ---------------------------------------------------
 
-    def _normalize(self, mono: np.ndarray, frame: int, target_db: float) -> np.ndarray:
+    def _normalize_gain(self, mono: np.ndarray, frame: int, target_db: float) -> float:
         level = active_rms_db(mono, frame, self.config.voice_threshold_db)
-        return mono * db_to_gain(target_db - level)
-
-    def _prepare_music(self, music: AudioSegment, total_n: int, frame: int) -> np.ndarray:
-        cfg = self.config
-        bed = to_array(music.set_frame_rate(SAMPLE_RATE).set_channels(2))
-        bed = self._loop(bed, total_n, cfg.loop_crossfade_ms * SAMPLE_RATE // 1000)
-        # Chuẩn hóa nhạc về cùng mức RMS với giọng, để -6dB / -18dB là "so với giọng đọc"
-        level = active_rms_db(bed.mean(axis=1), frame, -70.0)
-        return bed * db_to_gain(cfg.voice_rms_db - level)
-
-    @staticmethod
-    def _loop(bed: np.ndarray, total_n: int, crossfade_n: int) -> np.ndarray:
-        if len(bed) >= total_n:
-            return bed[:total_n]
-        crossfade_n = min(crossfade_n, len(bed) // 4)
-        fade_in = np.linspace(0, 1, crossfade_n)[:, None]
-        out = bed.copy()
-        while len(out) < total_n:
-            # Nối vòng lặp với crossfade (cân bằng năng lượng) để không nghe thấy chỗ nối
-            head = bed[:crossfade_n] * np.sqrt(fade_in)
-            tail = out[-crossfade_n:] * np.sqrt(1 - fade_in)
-            out = np.concatenate([out[:-crossfade_n], tail + head, bed[crossfade_n:]])
-        return out[:total_n]
+        return float(db_to_gain(target_db - level))
 
     def _ducking_envelope(
         self, voice: np.ndarray, intro_n: int, total_n: int, frame: int
@@ -216,18 +250,11 @@ class RadioMixer:
             filled[indices[i] : indices[i + 1]] = True
         return filled
 
-    def _fades(self, total_n: int) -> np.ndarray:
+    def _fades(self, at: np.ndarray, total_n: int) -> np.ndarray:
         cfg = self.config
-        fades = np.ones(total_n)
         fade_in_n = min(cfg.fade_in_ms * SAMPLE_RATE // 1000, total_n)
         fade_out_n = min(cfg.fade_out_ms * SAMPLE_RATE // 1000, total_n)
-        fades[:fade_in_n] *= np.linspace(0, 1, fade_in_n)
+        fade_in = np.clip(at / max(fade_in_n - 1, 1), 0, 1)
         # fade_out dạng cong để tai nghe tắt dần tự nhiên
-        fades[total_n - fade_out_n :] *= np.linspace(1, 0, fade_out_n) ** 2
-        return fades
-
-    @staticmethod
-    def _limit(output: np.ndarray, peak_dbfs: float) -> np.ndarray:
-        peak = np.max(np.abs(output))
-        ceiling = float(db_to_gain(peak_dbfs))
-        return output * (ceiling / peak) if peak > ceiling else output
+        fade_out = np.clip((total_n - 1 - at) / max(fade_out_n - 1, 1), 0, 1) ** 2
+        return fade_in * fade_out
