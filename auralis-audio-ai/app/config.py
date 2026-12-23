@@ -1,5 +1,6 @@
 import os
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,6 +27,16 @@ class Settings(BaseSettings):
         default_factory=lambda: os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
     )
     edge_tts_retries: int = 2
+
+    # --- Giọng Studio (engine "voicestudio"): phần mềm đọc giọng nhân bản ---
+    studio_provider: Literal["voicestudio", "vieneu"] = "voicestudio"
+
+    # --- VieNeu-TTS (chạy trên máy riêng, có thể qua tunnel) ---
+    vieneu_url: str = "http://localhost:8010"
+    vieneu_api_key: str | None = None
+    #: Clip mẫu 3–8 giây để tự đăng ký giọng; để trống nếu đã đăng ký sẵn trên máy chủ VieNeu
+    vieneu_ref_audio: str | None = None
+    vieneu_timeout_s: float = 300.0
 
     # --- VoiceStudio (Local API, có thể qua Cloudflare Tunnel) ---
     voicestudio_url: str = "http://localhost:3900"

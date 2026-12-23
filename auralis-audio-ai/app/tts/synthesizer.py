@@ -168,17 +168,28 @@ def _trim(audio: AudioSegment) -> AudioSegment:
 def build_default_synthesizer() -> VoiceSynthesizer:
     from app.config import get_settings
     from app.tts.engines.edge import EdgeTTSEngine
+    from app.tts.engines.vieneu import VieNeuEngine
     from app.tts.engines.voicestudio import VoiceStudioEngine
 
     settings = get_settings()
+    studio: TTSEngine
+    if settings.studio_provider == "vieneu":
+        studio = VieNeuEngine(
+            base_url=settings.vieneu_url,
+            api_key=settings.vieneu_api_key,
+            ref_audio=settings.vieneu_ref_audio,
+            timeout_s=settings.vieneu_timeout_s,
+        )
+    else:
+        studio = VoiceStudioEngine(
+            base_url=settings.voicestudio_url,
+            tts_path=settings.voicestudio_tts_path,
+            timeout_s=settings.voicestudio_timeout_s,
+        )
     return VoiceSynthesizer(
         {
             "edge": EdgeTTSEngine(proxy=settings.edge_tts_proxy, retries=settings.edge_tts_retries),
-            "voicestudio": VoiceStudioEngine(
-                base_url=settings.voicestudio_url,
-                tts_path=settings.voicestudio_tts_path,
-                timeout_s=settings.voicestudio_timeout_s,
-            ),
+            "voicestudio": studio,
         },
         fallback_engine="edge",
         pauses=PauseConfig(

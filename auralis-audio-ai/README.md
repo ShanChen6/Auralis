@@ -64,6 +64,8 @@ Strategy Pattern: `VoiceSynthesizer` chọn engine theo tên và tự chuyển s
 | `edge` | `edge-tts` online, miễn phí. Giọng `vi-VN-HoaiMyNeural` / `vi-VN-NamMinhNeural`, mặc định `rate="-5%"`, thử lại 2 lần khi lỗi mạng |
 | `voicestudio` | Local API VoiceStudio (giọng nhân bản). Nếu không kết nối được hoặc lỗi 5xx thì **đọc lại toàn bộ bằng edge**; lỗi 4xx thì báo lỗi luôn |
 
+Với `STUDIO_PROVIDER=vieneu`, engine `voicestudio` đọc bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) thay cho VoiceStudio; API và web không phải đổi gì.
+
 Giọng (`voice`): `female_warm` (Nữ trầm ấm), `male_deep` (Nam sâu lắng), một tên giọng edge bất kỳ (`...Neural`), hoặc tên giọng nhân bản của VoiceStudio.
 
 Cách tách kịch bản (Markdown được làm sạch trước):
@@ -91,6 +93,24 @@ Thử nhanh từ dòng lệnh:
 ```bash
 uv run python -m app.tts.cli kich-ban.md -o voice.mp3 --engine edge --voice female_warm
 ```
+
+### Đọc bằng giọng nhân bản với VieNeu-TTS
+
+```bash
+# Trong thư mục VieNeu-TTS (cổng 8010 để không trùng audio-ai)
+PORT=8010 uv run python -m apps.openai_speech
+
+# Trong auralis-audio-ai, .env:
+#   STUDIO_PROVIDER=vieneu
+#   VIENEU_REF_AUDIO=/duong/dan/ngoai/repo/giong-mau.wav
+uv run python -m app.radio.cli kich-ban.md -o radio.mp3 \
+  --engine voicestudio --voice auralis-studio --music piano_rain
+```
+
+- VieNeu chỉ giữ giọng thêm qua API trong bộ nhớ. Khi có `VIENEU_REF_AUDIO`, engine tự đăng ký lại giọng sau mỗi lần máy chủ khởi động lại. Đổi clip mẫu thì khởi động lại máy chủ VieNeu.
+- Engine gửi từng cụm một vì bản CPU chỉ đọc một câu mỗi lúc. VieNeu bỏ qua tốc độ đọc (`rate`).
+- Đừng để clip giọng thật trong repo (repo công khai).
+- Nếu mở VieNeu ra Internet qua tunnel thì phải đặt `VIENEU_API_KEY` ở cả hai bên.
 
 ## Hậu kỳ Radio (`app/radio/`)
 
@@ -136,6 +156,10 @@ uv run python -m app.radio.cli kich-ban.md -o radio.mp3 --music piano_rain --voi
 | `TTS_SPLIT_COMMAS` | `true` |
 | `TTS_COMMA_PAUSE_MS` / `TTS_SENTENCE_PAUSE_MS` / `TTS_PARAGRAPH_PAUSE_MS` | `250` / `600` / `1000` |
 | `EDGE_TTS_PROXY` | lấy từ `HTTPS_PROXY` (edge-tts không tự đọc biến proxy) |
+| `STUDIO_PROVIDER` | `voicestudio` (hoặc `vieneu`) |
+| `VIENEU_URL` / `VIENEU_API_KEY` | `http://localhost:8010` / trống |
+| `VIENEU_REF_AUDIO` | trống (clip mẫu WAV để tự đăng ký giọng) |
+| `VIENEU_TIMEOUT_S` | `300` |
 | `VOICESTUDIO_URL` | `http://localhost:3900` (hoặc URL Cloudflare Tunnel) |
 | `VOICESTUDIO_TTS_PATH` | `/api/tts` |
 | `VOICESTUDIO_TIMEOUT_S` | `120` |
